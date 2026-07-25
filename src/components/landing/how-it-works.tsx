@@ -79,7 +79,7 @@ export function HowItWorks() {
                 <p
                   className={cn(
                     'text-sm font-medium mt-1',
-                    athina ? 'text-white/70' : 'text-forest/55'
+                    athina ? 'text-white/70' : 'text-forest/80'
                   )}
                 >
                   Tre korte steg, så er dere i gang.
@@ -128,7 +128,7 @@ export function HowItWorks() {
                       <p
                         className={cn(
                           'text-sm leading-snug mt-0.5',
-                          athina ? 'text-white/80' : 'text-forest/70'
+                          athina ? 'text-white/80' : 'text-forest/85'
                         )}
                       >
                         {step.body}
@@ -142,7 +142,7 @@ export function HowItWorks() {
             <p
               className={cn(
                 'mt-5 text-xs text-center',
-                athina ? 'text-white/60' : 'text-forest/45'
+                athina ? 'text-white/60' : 'text-forest/70'
               )}
             >
               Drikk ansvarlig. 18+.

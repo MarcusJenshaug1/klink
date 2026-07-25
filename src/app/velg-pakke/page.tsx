@@ -297,7 +297,7 @@ export default function PackSelectionPage() {
                 {' · '}
                 <span className="font-black">{DROYHET_META[state.droyhet].label}</span>
               </span>
-              <span className={cn('text-xs font-bold underline', athina ? 'text-white/80' : 'text-forest/70')}>
+              <span className={cn('text-xs font-bold underline', athina ? 'text-white/80' : 'text-forest/85')}>
                 Endre
               </span>
             </button>
@@ -323,7 +323,7 @@ export default function PackSelectionPage() {
                 )}
               >
                 <p className="font-black">Klarte ikke hente pakker</p>
-                <p className={cn('text-sm mt-1', athina ? 'text-white/70' : 'text-forest/60')}>
+                <p className={cn('text-sm mt-1', athina ? 'text-white/70' : 'text-forest/80')}>
                   Sjekk nettet og prøv igjen.
                 </p>
                 <button
@@ -345,7 +345,7 @@ export default function PackSelectionPage() {
                 )}
               >
                 <p className="font-black">Ingen pakker tilgjengelig</p>
-                <p className={cn('text-sm mt-1', athina ? 'text-white/70' : 'text-forest/60')}>
+                <p className={cn('text-sm mt-1', athina ? 'text-white/70' : 'text-forest/80')}>
                   Sjekk nettet og prøv igjen, eller kontakt support hvis det vedvarer.
                 </p>
                 <button
@@ -365,7 +365,7 @@ export default function PackSelectionPage() {
                   <p
                     className={cn(
                       'rounded-2xl px-4 py-2.5 text-sm',
-                      athina ? 'bg-white/15 text-white/80' : 'bg-white/55 text-forest/70'
+                      athina ? 'bg-white/15 text-white/80' : 'bg-white/55 text-forest/85'
                     )}
                   >
                     {blockedCount} pakke{blockedCount !== 1 ? 'r' : ''} krever høyere drøyhet — trykk for å aktivere automatisk.
@@ -421,7 +421,7 @@ export default function PackSelectionPage() {
                 'w-full min-h-[56px] rounded-2xl font-black text-lg flex items-center justify-center gap-2 transition-all active:scale-95',
                 canStart
                   ? athina ? 'bg-white/30 text-white shadow-lg hover:bg-white/40 backdrop-blur-sm' : 'bg-forest text-lime shadow-lg hover:bg-forest-light'
-                  : athina ? 'bg-white/10 text-white/30 cursor-not-allowed' : 'bg-forest/20 text-forest/40 cursor-not-allowed'
+                  : athina ? 'bg-white/10 text-white/30 cursor-not-allowed' : 'bg-forest/20 text-forest/70 cursor-not-allowed'
               )}
             >
               {cardsLoading ? (
@@ -449,7 +449,7 @@ function StepIndicator({ step, athina }: { step: Step; athina: boolean }) {
     <div className="mt-4 flex items-center gap-2">
       <span className={cn('h-1.5 rounded-full transition-all', step === 'settings' ? `${activeBg} w-8` : `${inactiveBg} w-4`)} />
       <span className={cn('h-1.5 rounded-full transition-all', step === 'packs' ? `${activeBg} w-8` : `${inactiveBg} w-4`)} />
-      <span className={cn('ml-2 text-[10px] font-bold uppercase tracking-widest', athina ? 'text-white/60' : 'text-forest/40')}>
+      <span className={cn('ml-2 text-[10px] font-bold uppercase tracking-widest', athina ? 'text-white/60' : 'text-forest/70')}>
         Steg {step === 'settings' ? '1' : '2'} av 2
       </span>
     </div>
@@ -498,7 +498,7 @@ function SettingsStep({ athina, intensitet, droyhet, onIntensitet, onDroyhet }: 
                   'text-[10px] leading-tight text-center font-medium',
                   selected
                     ? athina ? 'text-white/80' : 'text-lime/80'
-                    : athina ? 'text-white/55' : 'text-forest/45'
+                    : athina ? 'text-white/55' : 'text-forest/70'
                 )}>
                   {meta.beskrivelse}
                 </span>
@@ -537,7 +537,7 @@ function SettingsStep({ athina, intensitet, droyhet, onIntensitet, onDroyhet }: 
                   'text-[10px] leading-tight text-center font-medium',
                   selected
                     ? athina ? 'text-white/80' : 'text-lime/80'
-                    : athina ? 'text-white/55' : 'text-forest/45'
+                    : athina ? 'text-white/55' : 'text-forest/70'
                 )}>
                   {meta.beskrivelse}
                 </span>

@@ -30,9 +30,9 @@ export function PackGrid({
   if (packs.length === 0) {
     return (
       <div className={cn('text-center py-10 rounded-3xl px-6', athina ? 'bg-white/18 text-white' : 'bg-white/50')}>
-        <PackageOpen className={cn('w-10 h-10 mx-auto mb-3', athina ? 'text-white/50' : 'text-forest/40')} />
+        <PackageOpen className={cn('w-10 h-10 mx-auto mb-3', athina ? 'text-white/50' : 'text-forest/70')} />
         <p className={cn('font-bold', athina ? 'text-white' : 'text-forest')}>Ingen pakker tilgjengelig</p>
-        <p className={cn('text-sm mt-1', athina ? 'text-white/70' : 'text-forest/60')}>
+        <p className={cn('text-sm mt-1', athina ? 'text-white/70' : 'text-forest/80')}>
           Sjekk nettet eller prøv igjen senere.
         </p>
       </div>

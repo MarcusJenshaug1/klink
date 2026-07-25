@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { getCardTypeMeta } from '@/lib/game/card-types'
+import { readableChipColors } from '@/lib/contrast'
 import { useAthina } from '@/context/athina-context'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import type { Korttype } from '@/types/game'
@@ -71,13 +72,13 @@ export function CardTypeIntro({ type, korttyper }: CardTypeIntroProps) {
       aria-hidden
     >
       <div
-        className="flex max-w-md flex-col items-center gap-3 rounded-3xl border border-white/20 px-6 py-5 text-white shadow-2xl backdrop-blur-sm"
+        className="flex max-w-md flex-col items-center gap-3 rounded-3xl border border-white/25 px-6 py-5 shadow-2xl backdrop-blur-sm"
         style={
-          meta.farge && !athina
-            ? { backgroundColor: meta.farge }
-            : athina
-              ? { backgroundColor: '#FF1493' }
-              : { backgroundColor: 'rgba(26,58,26,0.92)', backdropFilter: 'blur(6px)' }
+          athina
+            ? { backgroundColor: '#A8005A', color: '#FFFFFF' }
+            : meta.farge
+              ? readableChipColors(meta.farge, 4.5)
+              : { backgroundColor: 'rgba(20,44,20,0.94)', color: '#FFFFFF', backdropFilter: 'blur(6px)' }
         }
       >
         <div className="flex items-center gap-2.5">
@@ -85,7 +86,7 @@ export function CardTypeIntro({ type, korttyper }: CardTypeIntroProps) {
           <span className="text-base font-black uppercase tracking-widest sm:text-xl">{meta.label}</span>
         </div>
         {isFirstTime && meta.beskrivelse && (
-          <p className="text-center text-sm font-medium leading-snug text-white/90">
+          <p className="text-center text-sm font-semibold leading-snug opacity-95">
             {meta.beskrivelse}
           </p>
         )}

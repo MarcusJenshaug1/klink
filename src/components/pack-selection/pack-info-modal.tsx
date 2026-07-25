@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react'
 import { PenLine, Quote, Sparkles, Users, X } from 'lucide-react'
 import { useAthina } from '@/context/athina-context'
+import { darkenForWhiteText } from '@/lib/contrast'
 import { useDialogA11y } from '@/hooks/use-dialog-a11y'
 import { createClient } from '@/lib/supabase/client'
 import { interpolatePreview } from '@/lib/game/interpolate'
@@ -70,7 +71,7 @@ export function PackInfoModal({ pack, cardCount, playerCount, onClose }: PackInf
         aria-labelledby={titleId}
         tabIndex={-1}
         className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up"
-        style={{ backgroundColor: pack.farge }}
+        style={{ backgroundColor: athina ? '#78063F' : darkenForWhiteText(pack.farge, 7) }}
         onClick={(e) => e.stopPropagation()}
       >
         {athina && (
@@ -109,8 +110,8 @@ export function PackInfoModal({ pack, cardCount, playerCount, onClose }: PackInf
 
           {/* Egne kort: kontekst */}
           {IS_CUSTOM(pack.id) && (
-            <div className="bg-white/15 rounded-2xl p-4">
-              <div className="flex items-center gap-2 text-white/60 text-xs font-bold uppercase tracking-widest mb-1.5">
+            <div className="bg-black/20 rounded-2xl p-4">
+              <div className="flex items-center gap-2 text-white/85 text-xs font-bold uppercase tracking-widest mb-1.5">
                 <PenLine className="w-3 h-3" /> Egne kort
               </div>
               <p className="text-white text-sm leading-relaxed">
@@ -122,8 +123,8 @@ export function PackInfoModal({ pack, cardCount, playerCount, onClose }: PackInf
 
           {/* Eksempelkort (kun ikke-custom) */}
           {!IS_CUSTOM(pack.id) && examples !== null && examples.length > 0 && (
-            <div className="bg-white/15 rounded-2xl p-4">
-              <div className="flex items-center gap-2 text-white/60 text-xs font-bold uppercase tracking-widest mb-2">
+            <div className="bg-black/20 rounded-2xl p-4">
+              <div className="flex items-center gap-2 text-white/85 text-xs font-bold uppercase tracking-widest mb-2">
                 <Quote className="w-3 h-3" /> Eksempelkort
               </div>
               <ul className="space-y-2">
@@ -136,7 +137,7 @@ export function PackInfoModal({ pack, cardCount, playerCount, onClose }: PackInf
             </div>
           )}
           {!IS_CUSTOM(pack.id) && examples === null && !exampleErr && (
-            <div className="bg-white/10 rounded-2xl p-4 animate-pulse">
+            <div className="bg-black/15 rounded-2xl p-4 animate-pulse">
               <div className="h-3 w-24 bg-white/30 rounded mb-3" />
               <div className="space-y-1.5">
                 <div className="h-3 w-full bg-white/20 rounded" />
@@ -148,12 +149,12 @@ export function PackInfoModal({ pack, cardCount, playerCount, onClose }: PackInf
 
           {/* Regler */}
           {pack.regler ? (
-            <div className="bg-white/15 rounded-2xl p-4">
-              <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1.5">Regler</p>
+            <div className="bg-black/20 rounded-2xl p-4">
+              <p className="text-white/85 text-xs font-bold uppercase tracking-widest mb-1.5">Regler</p>
               <p className="text-white text-sm leading-relaxed whitespace-pre-line">{pack.regler}</p>
             </div>
           ) : !IS_CUSTOM(pack.id) ? (
-            <p className="text-white/55 text-xs">
+            <p className="text-white/85 text-xs">
               Ingen ekstra regler — bare følg kortene.
             </p>
           ) : null}

@@ -73,7 +73,7 @@ export function InfoModal({ open, onClose, packs, currentCardType, korttyper }: 
                 'flex-1 py-2 rounded-xl text-xs font-black transition-colors',
                 tab === 'type'
                   ? athina ? 'bg-[#E91E8C] text-white' : 'bg-forest text-lime'
-                  : athina ? 'bg-[#E91E8C]/10 text-[#E91E8C]/70 hover:bg-[#E91E8C]/20' : 'bg-forest/10 text-forest/60 hover:bg-forest/20'
+                  : athina ? 'bg-[#E91E8C]/10 text-[#E91E8C]/70 hover:bg-[#E91E8C]/20' : 'bg-forest/10 text-forest/80 hover:bg-forest/20'
               )}
             >
               Dette kortet
@@ -84,7 +84,7 @@ export function InfoModal({ open, onClose, packs, currentCardType, korttyper }: 
                 'flex-1 py-2 rounded-xl text-xs font-black transition-colors',
                 tab === 'packs'
                   ? athina ? 'bg-[#E91E8C] text-white' : 'bg-forest text-lime'
-                  : athina ? 'bg-[#E91E8C]/10 text-[#E91E8C]/70 hover:bg-[#E91E8C]/20' : 'bg-forest/10 text-forest/60 hover:bg-forest/20'
+                  : athina ? 'bg-[#E91E8C]/10 text-[#E91E8C]/70 hover:bg-[#E91E8C]/20' : 'bg-forest/10 text-forest/80 hover:bg-forest/20'
               )}
             >
               Pakker
@@ -126,7 +126,7 @@ export function InfoModal({ open, onClose, packs, currentCardType, korttyper }: 
                       className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                         i === activePackIdx
                           ? athina ? 'bg-[#E91E8C] text-white' : 'bg-forest text-lime'
-                          : athina ? 'bg-[#E91E8C]/15 text-[#E91E8C]/70 hover:bg-[#E91E8C]/25' : 'bg-forest/10 text-forest/60 hover:bg-forest/20'
+                          : athina ? 'bg-[#E91E8C]/15 text-[#E91E8C]/70 hover:bg-[#E91E8C]/25' : 'bg-forest/10 text-forest/80 hover:bg-forest/20'
                       }`}
                     >
                       <span
@@ -149,7 +149,7 @@ export function InfoModal({ open, onClose, packs, currentCardType, korttyper }: 
                   <Markdown>{pack.regler}</Markdown>
                 </div>
               ) : (
-                <p className={cn('text-sm font-medium', athina ? 'text-white/50' : 'text-forest/40')}>
+                <p className={cn('text-sm font-medium', athina ? 'text-white/50' : 'text-forest/70')}>
                   Ingen ekstra regler — bare følg kortene.
                 </p>
               )}

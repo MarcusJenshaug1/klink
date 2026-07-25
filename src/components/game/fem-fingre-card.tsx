@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
+import { getCardTypeMeta } from '@/lib/game/card-types'
 import { useAthina } from '@/context/athina-context'
+import { useCardTheme } from '@/hooks/use-card-theme'
 import { cn } from '@/lib/utils'
 import type { Card, Pack, Korttype } from '@/types/game'
 
@@ -16,6 +17,7 @@ interface FemFingreCardProps {
 export function FemFingreCard({ card, pack, korttyper, onNext }: FemFingreCardProps) {
   const { isActive: athina } = useAthina()
   const meta = getCardTypeMeta(card.type, korttyper)
+  const theme = useCardTheme(pack.farge, meta.farge)
   const paastander = card.paastander ?? []
   const [revealed, setRevealed] = useState(0)
 
@@ -26,10 +28,10 @@ export function FemFingreCard({ card, pack, korttyper, onNext }: FemFingreCardPr
   const total = paastander.length
   const allRevealed = revealed >= total
   const canReveal = !allRevealed && total > 0
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
+  const accent = theme.accentBar
   const primaryActionClass = cn(
     'relative flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-base font-black shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:rounded-xl landscape:py-2 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+    theme.primaryActionClass
   )
 
   const handleReveal = () => {
@@ -46,11 +48,8 @@ export function FemFingreCard({ card, pack, korttyper, onNext }: FemFingreCardPr
         {/* Category badge */}
         <div className="flex justify-center">
           <div
-            className={cn(
-              'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-            )}
-            style={athina ? undefined : { backgroundColor: accent }}
+            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
             <span className="truncate">{card.tittel || meta.label}</span>
@@ -59,21 +58,14 @@ export function FemFingreCard({ card, pack, korttyper, onNext }: FemFingreCardPr
 
         {/* Main card — frosted glass; stop propagation while revealing to avoid accidental next-card */}
         <div
-          className={cn(
-            'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-x-hidden overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop-blur-md md:gap-7 md:p-10 lg:p-12 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-3 lg:landscape:gap-4 lg:landscape:p-5',
-            athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-          )}
-          style={{
-            boxShadow: athina
-              ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-              : '0 24px 45px rgba(0,0,0,0.16)',
-          }}
+          className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-x-hidden overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop-blur-md md:gap-7 md:p-10 lg:p-12 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-3 lg:landscape:gap-4 lg:landscape:p-5"
+          style={theme.surface}
           onClick={canReveal ? (e) => e.stopPropagation() : undefined}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-28"
-            style={{ background: `linear-gradient(180deg, ${colorWithAlpha(accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }}
+            style={{ background: `linear-gradient(180deg, ${theme.accentGlow}, transparent)` }}
           />
           {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
 
@@ -97,19 +89,19 @@ export function FemFingreCard({ card, pack, korttyper, onNext }: FemFingreCardPr
                       key={i}
                       className={`flex items-start gap-3 rounded-2xl border px-4 py-3 transition-all duration-500 landscape:gap-2 landscape:rounded-xl landscape:px-3 landscape:py-1.5 ${
                         isRevealed
-                          ? 'translate-y-0 border-white/25 bg-white/25 opacity-100'
-                          : 'translate-y-0.5 border-white/10 bg-black/15 opacity-70'
+                          ? 'translate-y-0 border-white/45 bg-white/12 opacity-100'
+                          : 'translate-y-0.5 border-white/15 bg-black/25 opacity-80'
                       }`}
                     >
                       <span
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black transition-colors landscape:h-5 landscape:w-5 landscape:text-[10px] ${
-                          isRevealed ? (athina ? 'bg-white text-[#FF1493]' : 'bg-white text-forest') : 'bg-white/15 text-white/40'
+                          isRevealed ? (athina ? 'bg-white text-[#B4005F]' : 'bg-white text-forest') : 'bg-white/20 text-white/75'
                         }`}
                       >
                         {i + 1}
                       </span>
                       <p
-                        className={`min-w-0 flex-1 break-words text-sm font-semibold leading-snug text-white transition-all [overflow-wrap:anywhere] md:text-base landscape:text-xs lg:landscape:text-sm ${
+                        className={`min-w-0 flex-1 break-words text-base font-bold leading-snug text-white transition-all [overflow-wrap:anywhere] md:text-lg landscape:text-sm lg:landscape:text-base ${
                           isRevealed ? '' : 'blur-[6px] select-none'
                         }`}
                       >

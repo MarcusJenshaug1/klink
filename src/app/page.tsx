@@ -64,7 +64,7 @@ export default function LandingPage() {
     : 'bg-forest text-lime shadow-sm'
   const tabInactive = isActive
     ? 'text-white/50 hover:text-white/80'
-    : 'text-forest/50 hover:text-forest/80'
+    : 'text-forest/80 hover:text-forest/80'
 
   return (
     <div
@@ -159,7 +159,7 @@ export default function LandingPage() {
               'w-full min-h-[56px] rounded-2xl font-black text-lg flex items-center justify-center gap-2 transition-all active:scale-95',
               canStart
                 ? isActive ? 'bg-white/30 text-white shadow-lg hover:bg-white/40 backdrop-blur-sm' : 'bg-forest text-lime shadow-lg hover:bg-forest-light'
-                : isActive ? 'bg-white/10 text-white/30 cursor-not-allowed' : 'bg-forest/20 text-forest/40 cursor-not-allowed'
+                : isActive ? 'bg-white/10 text-white/30 cursor-not-allowed' : 'bg-forest/20 text-forest/70 cursor-not-allowed'
             )}
           >
             <Play className="w-5 h-5" />

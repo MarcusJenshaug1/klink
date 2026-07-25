@@ -58,14 +58,14 @@ export function CastModal({ open, onClose, castCode }: CastModalProps) {
             aria-label="Lukk"
             className={cn(
               'w-11 h-11 rounded-full flex items-center justify-center transition-colors',
-              athina ? 'bg-white/15 text-white/70 hover:bg-white/25' : 'bg-black/8 text-forest/50 hover:bg-black/12'
+              athina ? 'bg-white/15 text-white/70 hover:bg-white/25' : 'bg-black/8 text-forest/80 hover:bg-black/12'
             )}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p className={cn('text-sm font-medium', athina ? 'text-white/70' : 'text-forest/50')}>Skriv inn denne adressen i nettleseren på TV-en</p>
+        <p className={cn('text-sm font-medium', athina ? 'text-white/70' : 'text-forest/80')}>Skriv inn denne adressen i nettleseren på TV-en</p>
 
         {/* URL — big, clear, easy to read on any screen */}
         <button
@@ -77,7 +77,7 @@ export function CastModal({ open, onClose, castCode }: CastModalProps) {
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className={cn('text-[10px] font-bold uppercase tracking-widest mb-1', athina ? 'text-white/50' : 'text-forest/40')}>TV-adresse</p>
+              <p className={cn('text-[10px] font-bold uppercase tracking-widest mb-1', athina ? 'text-white/50' : 'text-forest/70')}>TV-adresse</p>
               <p className={cn('font-black text-lg leading-tight break-all', athina ? 'text-white' : 'text-forest')}>
                 {tvUrl || `…/tv/${castCode}`}
               </p>
@@ -85,14 +85,14 @@ export function CastModal({ open, onClose, castCode }: CastModalProps) {
             <div className={cn('shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors', athina ? 'bg-white/20 group-hover:bg-white/30' : 'bg-forest/10 group-hover:bg-forest/20')}>
               {copied
                 ? <Check className={cn('w-4 h-4', athina ? 'text-white' : 'text-forest')} />
-                : <Copy className={cn('w-3.5 h-3.5', athina ? 'text-white/70' : 'text-forest/60')} />
+                : <Copy className={cn('w-3.5 h-3.5', athina ? 'text-white/70' : 'text-forest/80')} />
               }
             </div>
           </div>
         </button>
 
         {copied && (
-          <p className={cn('text-center text-xs font-semibold', athina ? 'text-white/70' : 'text-forest/50')}>Lenke kopiert!</p>
+          <p className={cn('text-center text-xs font-semibold', athina ? 'text-white/70' : 'text-forest/80')}>Lenke kopiert!</p>
         )}
 
         <button

@@ -29,14 +29,14 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
         {/* Logo */}
         <div className="text-center mb-8">
           <p className="font-display text-5xl font-black text-forest tracking-tight leading-none">Klink</p>
-          <p className="text-forest/60 font-semibold mt-1 text-sm">Drikkespill</p>
+          <p className="text-forest/80 font-semibold mt-1 text-sm">Drikkespill</p>
         </div>
 
         <div className="bg-white/60 backdrop-blur-sm rounded-3xl p-6 shadow-lg">
           {invalidCode ? (
             <div className="text-center py-4 space-y-2">
               <p className="text-forest font-black text-lg">Ugyldig kode</p>
-              <p className="text-forest/60 font-semibold text-sm">
+              <p className="text-forest/80 font-semibold text-sm">
                 Fant ingen aktiv sesjon med kode <span className="font-black text-forest">{code.toUpperCase()}</span>. Sjekk at koden er riktig.
               </p>
             </div>
@@ -49,7 +49,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
                 </div>
                 <div>
                   <p className="text-forest font-black text-lg">Du er med, {name.trim()}!</p>
-                  <p className="text-forest/60 font-semibold text-sm">Lag egne kort mens du venter</p>
+                  <p className="text-forest/80 font-semibold text-sm">Lag egne kort mens du venter</p>
                 </div>
               </div>
 
@@ -59,12 +59,12 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
             /* Join form */
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <p className="text-xs font-bold text-forest/50 uppercase tracking-widest mb-3">
+                <p className="text-xs font-bold text-forest/80 uppercase tracking-widest mb-3">
                   Bli med i spillet
                 </p>
                 <div className="flex items-center gap-2 px-1 pb-2 border-b border-forest/10">
-                  <Beer className="w-4 h-4 text-forest/30 shrink-0" />
-                  <p className="text-forest/40 font-bold text-sm tabular-nums tracking-widest">
+                  <Beer className="w-4 h-4 text-forest/70 shrink-0" />
+                  <p className="text-forest/70 font-bold text-sm tabular-nums tracking-widest">
                     {code.toUpperCase()}
                   </p>
                 </div>
@@ -80,7 +80,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
                 aria-label="Navnet ditt"
                 aria-describedby={error ? 'join-name-error' : undefined}
                 maxLength={24}
-                className="w-full bg-transparent border-b-2 border-forest/20 focus:border-forest/60 outline-none text-forest font-semibold text-xl py-2 placeholder:text-forest/30 transition-colors"
+                className="w-full bg-transparent border-b-2 border-forest/20 focus:border-forest/60 outline-none text-forest font-semibold text-xl py-2 placeholder:text-forest/55 transition-colors"
               />
 
               {error && (
@@ -107,7 +107,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
           )}
         </div>
 
-        <p className="text-center text-xs text-forest/40 mt-4 font-medium">
+        <p className="text-center text-xs text-forest/70 mt-4 font-medium">
           18+ · Drikk ansvarlig
         </p>
       </div>
@@ -168,8 +168,8 @@ function CardSubmitForm({ name, sendCard }: CardSubmitFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div className="flex items-center gap-2 mb-1">
-        <PenLine className="w-4 h-4 text-forest/50 shrink-0" />
-        <p className="text-xs font-bold text-forest/50 uppercase tracking-widest">
+        <PenLine className="w-4 h-4 text-forest/80 shrink-0" />
+        <p className="text-xs font-bold text-forest/80 uppercase tracking-widest">
           Lag et kort
         </p>
       </div>
@@ -180,7 +180,7 @@ function CardSubmitForm({ name, sendCard }: CardSubmitFormProps) {
         onChange={(e) => setTittel(e.target.value)}
         placeholder="Tittel (valgfritt)"
         maxLength={60}
-        className="w-full bg-transparent border-b border-forest/15 focus:border-forest/50 outline-none text-forest font-semibold text-base py-1.5 placeholder:text-forest/25 transition-colors"
+        className="w-full bg-transparent border-b border-forest/15 focus:border-forest/50 outline-none text-forest font-semibold text-base py-1.5 placeholder:text-forest/55 transition-colors"
       />
 
       <div className="space-y-1.5">
@@ -193,12 +193,12 @@ function CardSubmitForm({ name, sendCard }: CardSubmitFormProps) {
           placeholder="Skriv kortinnholdet her... Eks: Alle som har på seg rødt drikker {spiller} slurker!"
           rows={3}
           maxLength={280}
-          className="w-full bg-forest/5 rounded-xl border border-forest/10 focus:border-forest/30 outline-none text-forest font-medium text-base px-3 py-2.5 placeholder:text-forest/25 transition-colors resize-none leading-relaxed"
+          className="w-full bg-forest/5 rounded-xl border border-forest/10 focus:border-forest/30 outline-none text-forest font-medium text-base px-3 py-2.5 placeholder:text-forest/55 transition-colors resize-none leading-relaxed"
         />
         <button
           type="button"
           onClick={() => insertAtCursor(innholdRef, '{spiller}', setInnhold)}
-          className="text-xs font-bold text-forest/50 bg-forest/8 hover:bg-forest/15 px-2.5 py-1 rounded-full transition-colors"
+          className="text-xs font-bold text-forest/80 bg-forest/8 hover:bg-forest/15 px-2.5 py-1 rounded-full transition-colors"
         >
           + Tilfeldig spiller
         </button>
@@ -209,7 +209,7 @@ function CardSubmitForm({ name, sendCard }: CardSubmitFormProps) {
       )}
 
       {lastSent && (
-        <p className="text-forest/60 text-xs font-semibold text-center">
+        <p className="text-forest/80 text-xs font-semibold text-center">
           Kort sendt! Du har laget {submittedCount} kort{submittedCount !== 1 ? '' : ''}. Lag ett til?
         </p>
       )}
@@ -230,7 +230,7 @@ function CardSubmitForm({ name, sendCard }: CardSubmitFormProps) {
       </button>
 
       {submittedCount > 0 && !lastSent && (
-        <p className="text-forest/50 text-xs font-semibold text-center">
+        <p className="text-forest/80 text-xs font-semibold text-center">
           Du har laget {submittedCount} kort til nå
         </p>
       )}

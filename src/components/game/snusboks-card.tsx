@@ -2,10 +2,11 @@
 
 import { useMemo } from 'react'
 import { Droplets } from 'lucide-react'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
+import { getCardTypeMeta } from '@/lib/game/card-types'
 import { interpolateToSegments } from '@/lib/game/interpolate'
 import { getSips, formatSips, replaceSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
+import { useCardTheme } from '@/hooks/use-card-theme'
 import { cn } from '@/lib/utils'
 import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
 
@@ -26,6 +27,7 @@ function seedIndex(id: string, len: number): number {
 export function SnusboksCard({ card, pack, players, intensitet, korttyper, onNext }: SnusboksCardProps) {
   const { isActive: athina } = useAthina()
   const meta = getCardTypeMeta(card.type, korttyper)
+  const theme = useCardTheme(pack.farge, meta.farge)
 
   const sips = useMemo(() => {
     const override =
@@ -47,10 +49,10 @@ export function SnusboksCard({ card, pack, players, intensitet, korttyper, onNex
   const holderIdx = hasPlayers ? seedIndex(card.id, players.length) : 0
   const holder = hasPlayers ? players[holderIdx] : null
 
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
+  const accent = theme.accentBar
   const primaryActionClass = cn(
     'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-base shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:py-2.5 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+    theme.primaryActionClass
   )
 
   return (
@@ -63,11 +65,8 @@ export function SnusboksCard({ card, pack, players, intensitet, korttyper, onNex
         {/* Badge */}
         <div className="flex justify-center">
           <div
-            className={cn(
-              'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-            )}
-            style={athina ? undefined : { backgroundColor: accent }}
+            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
             <span className="truncate">{card.tittel || meta.label}</span>
@@ -76,20 +75,13 @@ export function SnusboksCard({ card, pack, players, intensitet, korttyper, onNex
 
         {/* Main card */}
         <div
-          className={cn(
-            'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-2 landscape:rounded-2xl landscape:p-4',
-            athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-          )}
-          style={{
-            boxShadow: athina
-              ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-              : '0 24px 45px rgba(0,0,0,0.16)',
-          }}
+          className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-2 landscape:rounded-2xl landscape:p-4"
+          style={theme.surface}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-28"
-            style={{ background: `linear-gradient(180deg, ${colorWithAlpha(accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }}
+            style={{ background: `linear-gradient(180deg, ${theme.accentGlow}, transparent)` }}
           />
           {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
 
@@ -98,13 +90,20 @@ export function SnusboksCard({ card, pack, players, intensitet, korttyper, onNex
 
             {/* Venstre i landscape: spørsmålstekst */}
             {card.innhold && (
-              <p className="break-words text-center text-2xl font-semibold leading-snug text-white sm:text-3xl landscape:text-base landscape:text-left landscape:flex-1 [overflow-wrap:anywhere]">
+              <p
+                className={cn(
+                  'break-words text-center text-3xl leading-snug sm:text-4xl landscape:text-xl landscape:text-left landscape:flex-1 [overflow-wrap:anywhere]',
+                  theme.questionClass
+                )}
+                style={theme.questionStyle}
+              >
                 {segments.map((seg, i) =>
                   seg.type === 'player' ? (
-                    <mark key={i} className={cn(
-                      'mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic shadow-sm',
-                      athina ? 'bg-white text-[#FF1493]' : 'bg-white/30 text-white'
-                    )}>
+                    <mark
+                      key={i}
+                      className="mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic shadow-sm"
+                      style={theme.playerMark}
+                    >
                       {seg.name}
                     </mark>
                   ) : <span key={i}>{seg.text}</span>
@@ -116,10 +115,10 @@ export function SnusboksCard({ card, pack, players, intensitet, korttyper, onNex
             <div className="flex flex-col items-center gap-3 landscape:flex-1 landscape:gap-2 landscape:min-w-0 landscape:items-stretch">
               {holder && (
                 <div className="flex flex-col items-center gap-1 landscape:gap-0.5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-white/60">Kaster</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-white/85">Kaster</p>
                   <span
-                    className="rounded-full px-5 py-2 text-lg font-black text-white landscape:py-1.5 landscape:text-base"
-                    style={{ backgroundColor: colorWithAlpha(accent, 0.35, 'rgba(255,255,255,0.2)') }}
+                    className="rounded-full px-5 py-2 text-lg font-black landscape:py-1.5 landscape:text-base"
+                    style={theme.playerMark}
                   >
                     {holder}
                   </span>
@@ -129,7 +128,7 @@ export function SnusboksCard({ card, pack, players, intensitet, korttyper, onNex
               <p className="flex items-center justify-center gap-2 text-2xl font-black text-white landscape:text-lg">
                 <Droplets className="h-6 w-6 landscape:h-5 landscape:w-5" />{formatSips(sips)}
               </p>
-              <p className="text-center text-sm text-white/60 landscape:text-xs">til den som mottar snusboksen</p>
+              <p className="text-center text-sm font-medium text-white/90 landscape:text-xs">til den som mottar snusboksen</p>
 
               <button onClick={onNext} className={cn(primaryActionClass, 'landscape:py-2 landscape:text-sm')}>Neste kort →</button>
             </div>

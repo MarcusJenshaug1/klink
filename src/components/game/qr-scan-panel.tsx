@@ -44,7 +44,7 @@ export function QrScanPanel({ existingPlayers, onAddPlayer }: QrScanPanelProps) 
         <p className="font-black text-2xl tracking-[0.2em] text-forest">
           {code}
         </p>
-        <p className="text-xs font-semibold break-all text-forest/50">
+        <p className="text-xs font-semibold break-all text-forest/80">
           {joinUrl || 'klinkn.no/join/…'}
         </p>
       </div>
@@ -53,7 +53,7 @@ export function QrScanPanel({ existingPlayers, onAddPlayer }: QrScanPanelProps) 
         className={cn(
           'flex items-center gap-1.5 text-xs font-semibold',
           connected
-            ? athina ? 'text-white/70' : 'text-forest/60'
+            ? athina ? 'text-white/70' : 'text-forest/80'
             : 'text-red-500/70',
         )}
       >

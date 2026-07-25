@@ -37,7 +37,7 @@ export function ExitModal({ open, onClose, onNewPacks, onReset }: ExitModalProps
         <div className={cn('w-10 h-1 rounded-full mx-auto mb-6', athina ? 'bg-white/25' : 'bg-forest/20')} />
 
         <h2 id={titleId} className={cn('font-display text-3xl font-black mb-1', athina ? 'text-white' : 'text-forest')}>Pause</h2>
-        <p className={cn('text-sm mb-6', athina ? 'text-white/70' : 'text-forest/50')}>Spillerne beholdes til neste runde.</p>
+        <p className={cn('text-sm mb-6', athina ? 'text-white/70' : 'text-forest/80')}>Spillerne beholdes til neste runde.</p>
 
         <div className="space-y-3">
           <button
@@ -60,7 +60,7 @@ export function ExitModal({ open, onClose, onNewPacks, onReset }: ExitModalProps
             onClick={onClose}
             className={cn(
               'w-full min-h-[52px] rounded-2xl font-semibold text-base flex items-center justify-center gap-2 active:scale-95 transition-all',
-              athina ? 'text-white/70 hover:text-white' : 'text-forest/50 hover:text-forest/70'
+              athina ? 'text-white/70 hover:text-white' : 'text-forest/80 hover:text-forest/85'
             )}
           >
             <ArrowLeft className="w-4 h-4" />

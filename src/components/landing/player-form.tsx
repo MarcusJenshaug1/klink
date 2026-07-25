@@ -75,7 +75,7 @@ export function PlayerForm({ players, onUpdate }: PlayerFormProps) {
 
   return (
     <div className="space-y-4">
-      <p className={cn('text-xs font-bold uppercase tracking-widest', athina ? 'text-white/60' : 'text-forest/50')}>
+      <p className={cn('text-xs font-bold uppercase tracking-widest', athina ? 'text-white/60' : 'text-forest/80')}>
         Spillere
       </p>
 
@@ -87,7 +87,7 @@ export function PlayerForm({ players, onUpdate }: PlayerFormProps) {
             return (
               <div key={i} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
                 {/* Nummer */}
-                <span className={cn('text-sm font-black w-5 text-center shrink-0 tabular-nums', athina ? 'text-white/30' : 'text-forest/30')}>
+                <span className={cn('text-sm font-black w-5 text-center shrink-0 tabular-nums', athina ? 'text-white/30' : 'text-forest/70')}>
                   {i + 1}
                 </span>
 
@@ -108,7 +108,7 @@ export function PlayerForm({ players, onUpdate }: PlayerFormProps) {
                   maxLength={MAX_LEN}
                   className={cn(
                     'flex-1 bg-transparent font-semibold text-base focus:outline-none min-w-0',
-                    athina ? 'text-white placeholder:text-white/35' : 'text-forest placeholder:text-forest/30'
+                    athina ? 'text-white placeholder:text-white/55' : 'text-forest placeholder:text-forest/55'
                   )}
                 />
 
@@ -120,7 +120,7 @@ export function PlayerForm({ players, onUpdate }: PlayerFormProps) {
                       'shrink-0 text-[10px] font-bold tabular-nums tracking-wider',
                       name.length >= MAX_LEN
                         ? 'text-red-500'
-                        : athina ? 'text-white/50' : 'text-forest/40'
+                        : athina ? 'text-white/50' : 'text-forest/70'
                     )}
                   >
                     {name.length}/{MAX_LEN}
@@ -133,7 +133,7 @@ export function PlayerForm({ players, onUpdate }: PlayerFormProps) {
                   aria-label={`Fjern spiller ${i + 1}`}
                   className={cn(
                     'shrink-0 w-11 h-11 -my-2 rounded-full flex items-center justify-center transition-colors',
-                    athina ? 'text-white/35 hover:text-white/70 hover:bg-white/10' : 'text-forest/25 hover:text-forest/50 hover:bg-forest/8'
+                    athina ? 'text-white/35 hover:text-white/70 hover:bg-white/10' : 'text-forest/70 hover:text-forest/80 hover:bg-forest/8'
                   )}
                 >
                   <X className="w-3.5 h-3.5" />
@@ -149,7 +149,7 @@ export function PlayerForm({ players, onUpdate }: PlayerFormProps) {
         onClick={addPlayer}
         className={cn(
           'w-full min-h-[44px] py-2.5 rounded-xl border-2 border-dashed flex items-center justify-center gap-1.5 font-semibold text-sm transition-all active:scale-95',
-          athina ? 'border-white/20 text-white/55 hover:border-white/35 hover:text-white/80' : 'border-forest/20 text-forest/50 hover:border-forest/35 hover:text-forest/70'
+          athina ? 'border-white/20 text-white/55 hover:border-white/35 hover:text-white/80' : 'border-forest/20 text-forest/80 hover:border-forest/35 hover:text-forest/85'
         )}
       >
         <Plus className="w-4 h-4" />
@@ -157,7 +157,7 @@ export function PlayerForm({ players, onUpdate }: PlayerFormProps) {
       </button>
 
       {validCount < 2 && (
-        <p className={cn('text-xs text-center -mt-1', athina ? 'text-white/35' : 'text-forest/35')}>
+        <p className={cn('text-xs text-center -mt-1', athina ? 'text-white/35' : 'text-forest/70')}>
           Minst 2 spillere kreves for å starte
         </p>
       )}

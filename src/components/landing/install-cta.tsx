@@ -303,14 +303,14 @@ function IosGuideModal({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between px-6 mb-4">
           <div>
             <h2 id={titleId} className={cn('font-display text-2xl font-black', athina ? 'text-white' : 'text-forest')}>Installer Klink</h2>
-            <p className={cn('text-sm mt-0.5', athina ? 'text-white/70' : 'text-forest/50')}>Legg til på hjemskjermen i Safari</p>
+            <p className={cn('text-sm mt-0.5', athina ? 'text-white/70' : 'text-forest/80')}>Legg til på hjemskjermen i Safari</p>
           </div>
           <button
             onClick={onClose}
             aria-label="Lukk"
             className={cn(
               'w-11 h-11 rounded-full flex items-center justify-center transition-colors',
-              athina ? 'bg-white/15 text-white/70 hover:bg-white/25' : 'bg-black/8 text-forest/60 hover:bg-black/12'
+              athina ? 'bg-white/15 text-white/70 hover:bg-white/25' : 'bg-black/8 text-forest/80 hover:bg-black/12'
             )}
           >
             <X className="w-4 h-4" />
@@ -322,7 +322,7 @@ function IosGuideModal({ onClose }: { onClose: () => void }) {
           <button
             onClick={() => setIsIOS26(true)}
             className={cn('flex-1 text-xs font-black py-1.5 rounded-lg transition-all',
-              isIOS26 ? athina ? 'bg-white text-[#FF1493] shadow-sm' : 'bg-white text-forest shadow-sm' : athina ? 'text-white/55 hover:text-white' : 'text-forest/45 hover:text-forest/70'
+              isIOS26 ? athina ? 'bg-white text-[#FF1493] shadow-sm' : 'bg-white text-forest shadow-sm' : athina ? 'text-white/55 hover:text-white' : 'text-forest/70 hover:text-forest/85'
             )}
           >
             iOS 26+
@@ -330,7 +330,7 @@ function IosGuideModal({ onClose }: { onClose: () => void }) {
           <button
             onClick={() => setIsIOS26(false)}
             className={cn('flex-1 text-xs font-black py-1.5 rounded-lg transition-all',
-              !isIOS26 ? athina ? 'bg-white text-[#FF1493] shadow-sm' : 'bg-white text-forest shadow-sm' : athina ? 'text-white/55 hover:text-white' : 'text-forest/45 hover:text-forest/70'
+              !isIOS26 ? athina ? 'bg-white text-[#FF1493] shadow-sm' : 'bg-white text-forest shadow-sm' : athina ? 'text-white/55 hover:text-white' : 'text-forest/70 hover:text-forest/85'
             )}
           >
             Eldre iOS
@@ -348,7 +348,7 @@ function IosGuideModal({ onClose }: { onClose: () => void }) {
               {/* Content */}
               <div className="flex-1 min-w-0">
                 <p className={cn('font-bold text-sm', athina ? 'text-white' : 'text-forest')}>{step.title}</p>
-                <p className={cn('text-xs mt-0.5 leading-relaxed', athina ? 'text-white/70' : 'text-forest/55')}>{step.description}</p>
+                <p className={cn('text-xs mt-0.5 leading-relaxed', athina ? 'text-white/70' : 'text-forest/80')}>{step.description}</p>
                 {/* Illustration */}
                 <div className="mt-2.5 flex justify-center bg-[#F2F2F7] rounded-2xl p-3 overflow-hidden">
                   {step.illustration}
@@ -359,7 +359,7 @@ function IosGuideModal({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Footer note */}
-        <p className={cn('text-center text-[11px] mt-5 px-6', athina ? 'text-white/50' : 'text-forest/35')}>
+        <p className={cn('text-center text-[11px] mt-5 px-6', athina ? 'text-white/50' : 'text-forest/70')}>
           Krever Safari på iPhone/iPad
         </p>
       </div>
@@ -432,8 +432,8 @@ export function InstallCta() {
             athina ? 'bg-white/25 hover:bg-white/35' : 'bg-forest/12 hover:bg-forest/20'
           }`}
         >
-          <Download className={`w-3.5 h-3.5 ${athina ? 'text-white' : 'text-forest/70'}`} />
-          <span className={`text-xs font-bold ${athina ? 'text-white' : 'text-forest/70'}`}>Installer appen</span>
+          <Download className={`w-3.5 h-3.5 ${athina ? 'text-white' : 'text-forest/85'}`} />
+          <span className={`text-xs font-bold ${athina ? 'text-white' : 'text-forest/85'}`}>Installer appen</span>
         </button>
         <button
           onClick={handleDismiss}
@@ -442,7 +442,7 @@ export function InstallCta() {
             athina ? 'hover:bg-white/20' : 'hover:bg-forest/10'
           }`}
         >
-          <X className={`w-3 h-3 ${athina ? 'text-white/70' : 'text-forest/40'}`} />
+          <X className={`w-3 h-3 ${athina ? 'text-white/70' : 'text-forest/70'}`} />
         </button>
       </div>
 

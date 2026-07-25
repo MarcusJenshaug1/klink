@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Droplets, ArrowRight } from 'lucide-react'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
+import { getCardTypeMeta } from '@/lib/game/card-types'
 import { interpolateToSegments } from '@/lib/game/interpolate'
 import { getSips, formatSips, replaceSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
+import { useCardTheme } from '@/hooks/use-card-theme'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { cn } from '@/lib/utils'
 import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
@@ -28,6 +29,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
   const { isActive: athina } = useAthina()
   const reducedMotion = useReducedMotion()
   const meta = getCardTypeMeta(card.type, korttyper)
+  const theme = useCardTheme(pack.farge, meta.farge)
 
   const sips = useMemo(() => {
     const override =
@@ -211,10 +213,10 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
   const holder = hasPlayers ? players[holderIdx] : null
   const nextRecipient = hasPlayers ? players[(holderIdx + 1) % players.length] : null
   const startName = hasPlayers ? players[startIdx] : null
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
+  const accent = theme.accentBar
   const primaryActionClass = cn(
     'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-base shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:py-2.5 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+    theme.primaryActionClass
   )
 
   return (
@@ -227,11 +229,8 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
         {/* Category badge */}
         <div className="flex justify-center">
           <div
-            className={cn(
-              'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-            )}
-            style={athina ? undefined : { backgroundColor: accent }}
+            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
             <span className="truncate">{card.tittel || meta.label}</span>
@@ -240,22 +239,18 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
 
         {/* Main card */}
         <div
-          className={cn(
-            'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-4',
-            athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-          )}
+          className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-4"
           style={{
+            ...theme.surface,
             boxShadow: exploded
               ? '0 0 0 3px rgba(220,38,38,0.7), 0 24px 45px rgba(0,0,0,0.24)'
-              : athina
-                ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-                : '0 24px 45px rgba(0,0,0,0.16)',
+              : theme.surface.boxShadow,
           }}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: exploded ? '#dc2626' : accent }} />
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-28"
-            style={{ background: `linear-gradient(180deg, ${colorWithAlpha(exploded ? '#dc2626' : accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }}
+            style={{ background: `linear-gradient(180deg, ${theme.accentGlow}, transparent)` }}
           />
           {/* Rød puls-glød mens bomba tikker (akselererer mot smell) */}
           {phase === 'counting' && (
@@ -290,17 +285,18 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
                       {startName}
                     </span>
                   )}
-                  <p className="text-center text-sm text-white/80 leading-snug landscape:text-xs landscape:text-left">
+                  <p className="text-center text-sm text-white/90 leading-snug landscape:text-xs landscape:text-left">
                     Gi mobilen til {startName ?? 'første spiller'} og trykk Start. Skjermen viser hvem hen skal gi bomba videre til. Den som holder mobilen når det smeller, drikker {formatSips(sips)}.
                   </p>
                   {card.innhold && (
-                    <p className="break-words text-center text-sm font-semibold leading-snug text-white/85 [overflow-wrap:anywhere] landscape:text-left">
+                    <p className="break-words text-center text-lg font-bold leading-snug text-white [overflow-wrap:anywhere] landscape:text-base landscape:text-left">
                       {segments.map((seg, i) =>
                         seg.type === 'player' ? (
-                          <mark key={i} className={cn(
-                            'mx-0.5 inline-block rounded-full px-2 py-0.5 align-baseline font-black not-italic',
-                            athina ? 'bg-white text-[#FF1493]' : 'bg-white/30 text-white'
-                          )}>
+                          <mark
+                    key={i}
+                    className="mx-0.5 inline-block rounded-full px-2 py-0.5 align-baseline font-black not-italic"
+                    style={theme.playerMark}
+                  >
                             {seg.name}
                           </mark>
                         ) : <span key={i}>{seg.text}</span>
@@ -312,7 +308,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
                     disabled={!hasPlayers}
                     className={cn(
                       'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-base font-black shadow-lg transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-50 landscape:py-2.5',
-                      athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+                      theme.primaryActionClass
                     )}
                   >
                     Start bomba 💣
@@ -335,32 +331,33 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
                 {/* Høyre kolonne i landscape: gi-til + CTA */}
                 <div className="flex w-full flex-col items-center gap-4 landscape:flex-1 landscape:items-stretch landscape:gap-2 landscape:min-w-0">
                   <div className="flex flex-col items-center gap-2 landscape:items-start">
-                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/70">
+                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/90">
                       <ArrowRight className="h-3.5 w-3.5" />
                       Gi bomba videre til
                     </p>
                     {nextRecipient && (
                       <span
-                        className="rounded-full px-6 py-2.5 text-3xl font-black text-white landscape:text-2xl landscape:py-1.5"
-                        style={{ backgroundColor: colorWithAlpha(accent, 0.4, 'rgba(255,255,255,0.22)') }}
+                        className="rounded-full px-6 py-2.5 text-3xl font-black landscape:text-2xl landscape:py-1.5"
+                        style={theme.playerMark}
                       >
                         {nextRecipient}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-center text-sm text-white/80 leading-snug landscape:text-left landscape:text-xs">
+                  <p className="text-center text-sm text-white/90 leading-snug landscape:text-left landscape:text-xs">
                     {nextRecipient} tar imot bomba og trykker <span className="font-black text-white">Neste</span> for å se hvem hen skal gi videre til.
                   </p>
 
                   {card.innhold && (
-                    <p className="break-words text-center text-sm font-semibold leading-snug text-white/85 [overflow-wrap:anywhere] landscape:text-sm landscape:text-left">
+                    <p className="break-words text-center text-lg font-bold leading-snug text-white [overflow-wrap:anywhere] landscape:text-base landscape:text-left">
                       {segments.map((seg, i) =>
                         seg.type === 'player' ? (
-                          <mark key={i} className={cn(
-                            'mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic',
-                            athina ? 'bg-white text-[#FF1493]' : 'bg-white/30 text-white'
-                          )}>
+                          <mark
+                    key={i}
+                    className="mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic"
+                    style={theme.playerMark}
+                  >
                             {seg.name}
                           </mark>
                         ) : <span key={i}>{seg.text}</span>
@@ -372,7 +369,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
                     onClick={pass}
                     className={cn(
                       'w-full flex items-center justify-center gap-2 rounded-2xl py-4 text-lg font-black shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:py-2.5 landscape:text-base',
-                      athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+                      theme.primaryActionClass
                     )}
                   >
                     Neste <ArrowRight className="h-5 w-5" />
@@ -394,7 +391,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
                         )}>
                           {holder}
                         </span>
-                        <p className="text-center text-sm font-semibold text-white/80 landscape:text-left">
+                        <p className="text-center text-sm font-semibold text-white/90 landscape:text-left">
                           satt med bomba da den smalt
                         </p>
                         <p className="flex items-center gap-2 text-xl font-black text-white">
@@ -415,7 +412,10 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
         </div>
 
         {!exploded && (
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/20 px-4 py-1.5 text-sm font-bold text-white/75 shadow-sm backdrop-blur-sm">
+          <span
+            className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+            style={theme.pill}
+          >
             <Droplets className="h-4 w-4 shrink-0" />
             {formatSips(sips)}
           </span>

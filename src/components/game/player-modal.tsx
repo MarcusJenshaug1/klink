@@ -36,7 +36,7 @@ export function PlayerModal({ open, onClose, players, onAddPlayer, onRemovePlaye
 
   const tabBase = 'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-black transition-all'
   const tabActive = athina ? 'bg-white/30 text-white shadow-sm' : 'bg-forest text-lime shadow-sm'
-  const tabInactive = athina ? 'text-white/60 hover:text-white/80' : 'text-forest/50 hover:text-forest/80'
+  const tabInactive = athina ? 'text-white/60 hover:text-white/80' : 'text-forest/80 hover:text-forest/80'
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm animate-fade-in" onClick={onClose}>
@@ -71,7 +71,7 @@ export function PlayerModal({ open, onClose, players, onAddPlayer, onRemovePlaye
         {/* Player list */}
         <div className={cn('backdrop-blur-sm rounded-2xl overflow-hidden mb-4', athina ? 'bg-white/18' : 'bg-white/60')}>
           {players.length === 0 ? (
-            <p className={cn('text-sm text-center py-5 font-medium', athina ? 'text-white/50' : 'text-forest/40')}>
+            <p className={cn('text-sm text-center py-5 font-medium', athina ? 'text-white/50' : 'text-forest/70')}>
               Ingen spillere lagt til
             </p>
           ) : (
@@ -84,7 +84,7 @@ export function PlayerModal({ open, onClose, players, onAddPlayer, onRemovePlaye
                       {name.trim() ? (
                         <span className={cn('text-xs font-black', athina ? 'text-white' : 'text-forest')}>{hasCrown ? '👑' : name[0].toUpperCase()}</span>
                       ) : (
-                        <UserRound className={cn('w-3.5 h-3.5', athina ? 'text-white/50' : 'text-forest/50')} />
+                        <UserRound className={cn('w-3.5 h-3.5', athina ? 'text-white/50' : 'text-forest/80')} />
                       )}
                     </div>
                     <span className={cn('flex-1 font-semibold', athina ? 'text-white' : 'text-forest')}>{name}</span>
@@ -139,7 +139,7 @@ export function PlayerModal({ open, onClose, players, onAddPlayer, onRemovePlaye
                 aria-label="Navn på ny spiller"
                 className={cn(
                   'w-full bg-transparent font-semibold text-base focus:outline-none py-3',
-                  athina ? 'text-white placeholder:text-white/40' : 'text-forest placeholder:text-forest/30'
+                  athina ? 'text-white placeholder:text-white/55' : 'text-forest placeholder:text-forest/55'
                 )}
               />
             </div>

@@ -22,18 +22,20 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
   const { isActive: athina } = useAthina()
   const canGoBack = progress.current > 1
   const pct = (progress.current / progress.total) * 100
+  // Mørk scrim under ikonene: HUD-en ligger rett på pakkefargen, som kan være
+  // lys (lime, oransje). Hvite ikoner på hvitt glass forsvant helt der.
   const iconButtonClass = cn(
-    'flex h-11 w-11 items-center justify-center rounded-full border text-white shadow-sm backdrop-blur-sm transition-all hover:bg-white/25 active:scale-90 disabled:pointer-events-none disabled:opacity-45',
-    athina ? 'border-white/20 bg-white/18' : 'border-white/10 bg-white/15'
+    'flex h-11 w-11 items-center justify-center rounded-full border text-white shadow-sm backdrop-blur-sm transition-all hover:bg-black/55 active:scale-90 disabled:pointer-events-none disabled:opacity-45',
+    athina ? 'border-white/35 bg-[#78063f]/80' : 'border-white/35 bg-black/40'
   )
 
   return (
     <div className="absolute inset-0 pointer-events-none z-10">
 
       {/* Progress bar — top of screen */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-black/10">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-black/30">
         <div
-          className={cn('h-full transition-all duration-300', athina ? 'bg-white/70' : 'bg-white/50')}
+          className="h-full bg-white transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -50,7 +52,7 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
           <Info className="w-5 h-5" />
         </button>
 
-        <span className="rounded-full bg-black/10 px-3 py-1 text-xs font-bold tabular-nums tracking-wider text-white/70 backdrop-blur-sm">
+        <span className="rounded-full bg-black/40 px-3 py-1 text-xs font-bold tabular-nums tracking-wider text-white backdrop-blur-sm">
           {progress.current} / {progress.total}
         </span>
 
@@ -79,7 +81,7 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
               onClick={onPause}
               aria-label={paused ? 'Fortsett' : 'Pause'}
               title={paused ? 'Fortsett' : 'Pause'}
-              className={cn(iconButtonClass, 'text-white/80 hover:text-white')}
+              className={iconButtonClass}
             >
               {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
             </button>
@@ -89,7 +91,7 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
               onClick={onFlag}
               aria-label="Rapporter kort"
               title="Rapporter kort"
-              className={cn(iconButtonClass, 'text-white/70 hover:text-white')}
+              className={iconButtonClass}
             >
               <Flag className="w-4 h-4" />
             </button>
@@ -99,7 +101,7 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
               onClick={onCast}
               aria-label="Cast til TV"
               title="Cast til TV"
-              className={cn(iconButtonClass, 'text-white/70 hover:text-white')}
+              className={iconButtonClass}
             >
               <Tv className="w-4 h-4" />
             </button>
@@ -122,8 +124,8 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
             aria-label="Neste kort"
             disabled={isTransitioning}
             className={cn(
-              'flex h-14 min-w-28 items-center justify-center gap-1.5 rounded-full px-5 text-base font-black shadow-xl transition-all hover:opacity-95 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-60',
-              athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+              'flex h-14 min-w-28 items-center justify-center gap-1.5 rounded-full px-5 text-base font-black shadow-xl ring-2 ring-black/25 transition-all hover:opacity-95 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-60',
+              athina ? 'bg-white text-[#B4005F]' : 'bg-lime text-forest'
             )}
           >
             <span>Neste</span>

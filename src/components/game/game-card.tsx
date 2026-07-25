@@ -3,11 +3,12 @@
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
 import { Droplets, Trophy, Timer, Sparkles, PenLine } from 'lucide-react'
 import JSConfetti from 'js-confetti'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
+import { getCardTypeMeta } from '@/lib/game/card-types'
 import { interpolateToSegments } from '@/lib/game/interpolate'
 import { getSips, formatSips, replaceSips, isChugging } from '@/lib/game/sips'
 import { playTimerDing } from '@/lib/game/timer-sound'
 import { useAthina } from '@/context/athina-context'
+import { useCardTheme } from '@/hooks/use-card-theme'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { cn } from '@/lib/utils'
 import { FemFingreCard } from './fem-fingre-card'
@@ -46,14 +47,14 @@ type TimerPhase = 'idle' | 'delay' | 'running' | 'result'
 
 function getCardTextClass(length: number) {
   if (length > 220) {
-    return 'text-lg sm:text-xl md:text-2xl lg:text-3xl landscape:text-base lg:landscape:text-2xl leading-normal'
+    return 'text-xl sm:text-2xl md:text-2xl lg:text-3xl landscape:text-base lg:landscape:text-2xl leading-normal'
   }
 
   if (length > 140) {
-    return 'text-xl sm:text-2xl md:text-3xl lg:text-4xl landscape:text-lg lg:landscape:text-3xl leading-snug'
+    return 'text-2xl sm:text-3xl md:text-3xl lg:text-4xl landscape:text-lg lg:landscape:text-3xl leading-snug'
   }
 
-  return 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl landscape:text-lg lg:landscape:text-3xl leading-snug'
+  return 'text-3xl sm:text-4xl md:text-4xl lg:text-5xl landscape:text-xl lg:landscape:text-3xl leading-snug'
 }
 
 export function GameCard(props: GameCardProps) {
@@ -107,6 +108,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
   const { isActive: athina } = useAthina()
   const reducedMotion = useReducedMotion()
   const meta = getCardTypeMeta(card.type, korttyper)
+  const theme = useCardTheme(pack.farge, meta.farge)
   const sips = useMemo(() => {
     const override =
       intensitet === 'lett' ? card.slurker_lett
@@ -229,15 +231,15 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
     return m > 0 ? `${m}:${s.toString().padStart(2, '0')}` : `${s}`
   })()
 
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
+  const accent = theme.accentBar
   const cardTextClass = getCardTextClass(card.innhold.length + (card.utfordring?.length ?? 0))
   const primaryActionClass = cn(
     'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-base shadow-lg transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-50 landscape:py-2.5 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+    theme.primaryActionClass
   )
   const secondaryActionClass = cn(
     'rounded-xl px-6 py-2 text-sm font-bold transition-all hover:opacity-95 active:scale-[0.98]',
-    athina ? 'bg-white/25 text-white' : 'bg-white/20 text-white'
+    theme.secondaryActionClass
   )
 
   return (
@@ -272,11 +274,8 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
         {/* Category badge — above card */}
         <div className="flex justify-center">
           <div
-            className={cn(
-              'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-            )}
-            style={athina ? undefined : { backgroundColor: accent }}
+            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
             <span className="truncate">{card.tittel || meta.label}</span>
@@ -285,32 +284,29 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
 
           {/* Main card — frosted glass */}
           <div
-            className={cn(
-              'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-x-hidden overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop-blur-md transition-all duration-500 sm:p-7 md:gap-7 md:p-10 lg:p-12 landscape:max-h-[calc(100dvh-8.5rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-5 lg:landscape:gap-6 lg:landscape:p-10',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-            )}
-            style={{
-              boxShadow: athina
-                ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-                : '0 24px 45px rgba(0,0,0,0.16)',
-            }}
+            className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-x-hidden overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop-blur-md transition-all duration-500 sm:p-7 md:gap-7 md:p-10 lg:p-12 landscape:max-h-[calc(100dvh-8.5rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-5 lg:landscape:gap-6 lg:landscape:p-10"
+            style={theme.surface}
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-28"
-              style={{ background: `linear-gradient(180deg, ${colorWithAlpha(accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }}
+              style={{ background: `linear-gradient(180deg, ${theme.accentGlow}, transparent)` }}
             />
             {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
 
             {/* Card text */}
             <div className="relative z-10 flex flex-col gap-5 md:gap-7 landscape:gap-3 lg:landscape:gap-6">
-              <p className={cn('break-words text-center font-semibold text-white [overflow-wrap:anywhere]', cardTextClass)}>
+              <p
+                className={cn('break-words text-center [overflow-wrap:anywhere]', theme.questionClass, cardTextClass)}
+                style={theme.questionStyle}
+              >
                 {segments.map((seg, i) =>
                   seg.type === 'player' ? (
-                    <mark key={i} className={cn(
-                      'mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic shadow-sm',
-                      athina ? 'bg-white text-[#FF1493]' : 'bg-white/30 text-white'
-                    )}>
+                    <mark
+                      key={i}
+                      className="mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic shadow-sm"
+                      style={theme.playerMark}
+                    >
                       {seg.name}
                     </mark>
                   ) : (
@@ -323,19 +319,17 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
               {utfordringSegments && (
                 <div
                   className="flex items-start gap-3 rounded-2xl border px-4 py-3"
-                  style={{
-                    backgroundColor: athina ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.18)',
-                    borderColor: colorWithAlpha(accent, 0.32, 'rgba(255,255,255,0.18)'),
-                  }}
+                  style={theme.innerPanel}
                 >
-                  <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-white/70" />
-                  <p className="flex-1 break-words text-sm font-semibold leading-snug text-white/90 [overflow-wrap:anywhere]">
+                  <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-white/90" />
+                  <p className="flex-1 break-words text-base font-semibold leading-snug text-white [overflow-wrap:anywhere] landscape:text-sm">
                     {utfordringSegments.map((seg, i) =>
                       seg.type === 'player' ? (
-                        <mark key={i} className={cn(
-                          'mx-0.5 inline-block rounded-full px-2 py-0.5 align-baseline font-black not-italic',
-                          athina ? 'bg-white text-[#FF1493]' : 'bg-white/20 text-white'
-                        )}>
+                        <mark
+                          key={i}
+                          className="mx-0.5 inline-block rounded-full px-2 py-0.5 align-baseline font-black not-italic"
+                          style={theme.playerMark}
+                        >
                           {seg.name}
                         </mark>
                       ) : (
@@ -349,7 +343,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
               {/* Custom card author */}
               {card.custom_author && (
                 <div className="mt-1 flex justify-center">
-                  <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white/75">
+                  <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-black/30 px-2.5 py-1 text-xs font-semibold text-white/90">
                     <PenLine className="h-3 w-3 shrink-0" />
                     <span className="truncate">Laget av {card.custom_author}</span>
                   </span>
@@ -371,9 +365,9 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
                   )}
 
                   {timerPhase === 'delay' && (
-                    <div className="flex w-full animate-pulse flex-col items-center gap-1 rounded-2xl bg-black/20 px-5 py-4">
-                      <p className="text-xs font-bold uppercase tracking-widest text-white/60">Gjør deg klar…</p>
-                      <p className="font-black tabular-nums text-white/75" style={{ fontSize: '3rem', lineHeight: 1 }}>
+                    <div className="flex w-full animate-pulse flex-col items-center gap-1 rounded-2xl bg-black/30 px-5 py-4">
+                      <p className="text-xs font-bold uppercase tracking-widest text-white/85">Gjør deg klar…</p>
+                      <p className="font-black tabular-nums text-white" style={{ fontSize: '3rem', lineHeight: 1 }}>
                         {delayCountdown}
                       </p>
                     </div>
@@ -383,7 +377,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
                     <div className="flex w-full flex-col items-center gap-3">
                       {timerSynlig && (
                         <div className="flex flex-col items-center gap-1">
-                          <p className="text-xs font-bold uppercase tracking-widest text-white/60">Nedtelling</p>
+                          <p className="text-xs font-bold uppercase tracking-widest text-white/85">Nedtelling</p>
                           <p className="text-center font-black tabular-nums text-white landscape:text-6xl" style={{ fontSize: '5rem', lineHeight: 1 }}>
                             {countdownDisplay}
                           </p>
@@ -402,7 +396,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
                   )}
 
                   {timerPhase === 'result' && timerSynlig && (
-                    <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-black/25 px-5 py-4 text-center">
+                    <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-black/35 px-5 py-4 text-center">
                       <p className="flex items-center gap-2 text-2xl font-black text-white">
                         Tid er ute! <Sparkles className="h-6 w-6 text-yellow-300" />
                       </p>
@@ -416,8 +410,8 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
                   )}
 
                   {timerPhase === 'result' && !timerSynlig && (
-                    <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-black/25 px-5 py-4 text-center">
-                      <p className="text-sm font-semibold text-white/75">
+                    <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-black/35 px-5 py-4 text-center">
+                      <p className="text-sm font-semibold text-white/90">
                         Du bommet med <span className="font-black text-white">{diffSec} sek</span>
                       </p>
                       <p className="flex items-center gap-2 text-2xl font-black text-white">
@@ -440,7 +434,10 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
 
           {/* Sip pill — centered below card */}
           {(timerPhase !== 'result' || timerSynlig) && (
-            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/20 px-4 py-1.5 text-sm font-bold text-white/75 shadow-sm backdrop-blur-sm">
+            <span
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+              style={theme.pill}
+            >
               <Droplets className="h-4 w-4 shrink-0" />
               {formatSips(sips)}
             </span>

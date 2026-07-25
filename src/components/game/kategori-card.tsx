@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Droplets, Timer } from 'lucide-react'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
+import { getCardTypeMeta } from '@/lib/game/card-types'
 import { interpolateToSegments } from '@/lib/game/interpolate'
 import { getSips, formatSips, replaceSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
+import { useCardTheme } from '@/hooks/use-card-theme'
 import { cn } from '@/lib/utils'
 import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
 
@@ -28,6 +29,7 @@ function seedIndex(id: string, len: number): number {
 export function KategoriCard({ card, pack, players, intensitet, korttyper, onNext }: KategoriCardProps) {
   const { isActive: athina } = useAthina()
   const meta = getCardTypeMeta(card.type, korttyper)
+  const theme = useCardTheme(pack.farge, meta.farge)
 
   const sips = useMemo(() => {
     const override =
@@ -86,7 +88,7 @@ export function KategoriCard({ card, pack, players, intensitet, korttyper, onNex
   }, [card.id, hasPlayers, players.length])
 
   const currentPlayer = hasPlayers ? players[currentIdx] : null
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
+  const accent = theme.accentBar
 
   const handleStart = () => {
     startTimerFor(currentIdx)
@@ -106,7 +108,7 @@ export function KategoriCard({ card, pack, players, intensitet, korttyper, onNex
 
   const primaryActionClass = cn(
     'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-base shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:py-2.5 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+    theme.primaryActionClass
   )
 
   const pctRemaining = (remaining / TURN_MS) * 100
@@ -123,11 +125,8 @@ export function KategoriCard({ card, pack, players, intensitet, korttyper, onNex
         {/* Category badge */}
         <div className="flex justify-center">
           <div
-            className={cn(
-              'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-            )}
-            style={athina ? undefined : { backgroundColor: accent }}
+            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
             <span className="truncate">{card.tittel || meta.label}</span>
@@ -136,20 +135,13 @@ export function KategoriCard({ card, pack, players, intensitet, korttyper, onNex
 
         {/* Main card */}
         <div
-          className={cn(
-            'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-4',
-            athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-          )}
-          style={{
-            boxShadow: athina
-              ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-              : '0 24px 45px rgba(0,0,0,0.16)',
-          }}
+          className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-4"
+          style={theme.surface}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-28"
-            style={{ background: `linear-gradient(180deg, ${colorWithAlpha(accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }}
+            style={{ background: `linear-gradient(180deg, ${theme.accentGlow}, transparent)` }}
           />
           {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
 
@@ -157,13 +149,14 @@ export function KategoriCard({ card, pack, players, intensitet, korttyper, onNex
           <div className="relative z-10 flex flex-col gap-5 md:gap-7 landscape:flex-row landscape:items-center landscape:gap-5">
 
             {/* Venstre i landscape: kategori-tekst */}
-            <p className="break-words text-center text-3xl font-semibold leading-snug text-white sm:text-4xl md:text-5xl landscape:text-xl landscape:text-left landscape:flex-1 [overflow-wrap:anywhere]">
+            <p className="break-words text-center text-3xl font-bold leading-snug text-white sm:text-4xl md:text-5xl landscape:text-xl landscape:text-left landscape:flex-1 [overflow-wrap:anywhere]">
               {segments.map((seg, i) =>
                 seg.type === 'player' ? (
-                  <mark key={i} className={cn(
-                    'mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic shadow-sm',
-                    athina ? 'bg-white text-[#FF1493]' : 'bg-white/30 text-white'
-                  )}>
+                  <mark
+                    key={i}
+                    className="mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic shadow-sm"
+                    style={theme.playerMark}
+                  >
                     {seg.name}
                   </mark>
                 ) : (
@@ -178,10 +171,10 @@ export function KategoriCard({ card, pack, players, intensitet, korttyper, onNex
                 <>
                   {currentPlayer && (
                     <div className="flex flex-col items-center gap-1 landscape:gap-0.5">
-                      <p className="text-xs font-bold uppercase tracking-widest text-white/60">Din tur — 5 sek</p>
+                      <p className="text-xs font-bold uppercase tracking-widest text-white/90">Din tur — 5 sek</p>
                       <span
-                        className="rounded-full px-6 py-2.5 text-xl font-black text-white landscape:text-base landscape:py-1.5"
-                        style={{ backgroundColor: colorWithAlpha(accent, 0.35, 'rgba(255,255,255,0.2)') }}
+                        className="rounded-full px-6 py-2.5 text-xl font-black landscape:text-base landscape:py-1.5"
+                        style={theme.playerMark}
                       >
                         {currentPlayer}
                       </span>
@@ -201,7 +194,7 @@ export function KategoriCard({ card, pack, players, intensitet, korttyper, onNex
                       </div>
                       <p className={cn(
                         'flex items-center gap-1 text-sm font-black tabular-nums',
-                        lowTime ? 'text-red-200 animate-pulse' : 'text-white/80'
+                        lowTime ? 'text-red-200 animate-pulse' : 'text-white/90'
                       )}>
                         <Timer className="w-3.5 h-3.5" />
                         {remainingSec}s
@@ -234,7 +227,7 @@ export function KategoriCard({ card, pack, players, intensitet, korttyper, onNex
                 </>
               ) : (
                 <div className="flex flex-col items-center gap-3 text-center landscape:gap-1.5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-white/60">Drikker</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-white/90">Drikker</p>
                   <span className={cn(
                     'rounded-full px-6 py-2.5 text-2xl font-black landscape:text-lg landscape:py-1.5',
                     athina ? 'bg-white text-[#FF1493]' : 'bg-white text-forest'
@@ -256,7 +249,10 @@ export function KategoriCard({ card, pack, players, intensitet, korttyper, onNex
         </div>
 
         {loser === null && (
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/20 px-4 py-1.5 text-sm font-bold text-white/75 shadow-sm backdrop-blur-sm">
+          <span
+            className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+            style={theme.pill}
+          >
             <Droplets className="h-4 w-4 shrink-0" />
             {formatSips(sips)}
           </span>

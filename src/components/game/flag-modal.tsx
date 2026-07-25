@@ -97,7 +97,7 @@ export function FlagModal({ open, cardId, onClose }: FlagModalProps) {
           <p className={cn('text-center py-4 font-semibold', athina ? 'text-white' : 'text-forest')}>Takk! Admin ser på det.</p>
         ) : (
           <>
-            <p className={cn('text-sm mb-3', athina ? 'text-white/75' : 'text-forest/70')}>Hva er problemet med dette kortet?</p>
+            <p className={cn('text-sm mb-3', athina ? 'text-white/75' : 'text-forest/85')}>Hva er problemet med dette kortet?</p>
             <div className="space-y-1.5 mb-4">
               {REASONS.map((r) => (
                 <button
@@ -122,7 +122,7 @@ export function FlagModal({ open, cardId, onClose }: FlagModalProps) {
                 rows={2}
                 className={cn(
                   'w-full px-4 py-2.5 border rounded-xl text-sm focus:outline-none resize-none mb-4',
-                  athina ? 'bg-white/15 border-white/10 text-white placeholder:text-white/45 focus:border-white/50' : 'bg-white border-cream-dark/60 text-forest focus:border-forest/40'
+                  athina ? 'bg-white/15 border-white/10 text-white placeholder:text-white/55 focus:border-white/50' : 'bg-white border-cream-dark/60 text-forest focus:border-forest/40'
                 )}
               />
             )}

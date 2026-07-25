@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
+import { getCardTypeMeta } from '@/lib/game/card-types'
 import { interpolateToSegments } from '@/lib/game/interpolate'
 import { getSips, replaceSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
+import { useCardTheme } from '@/hooks/use-card-theme'
 import { cn } from '@/lib/utils'
 import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
 
@@ -39,6 +40,7 @@ function pickMission(innhold: string): string {
 export function OppdragCard({ card, pack, players, intensitet, korttyper, onNext }: OppdragCardProps) {
   const { isActive: athina } = useAthina()
   const meta = getCardTypeMeta(card.type, korttyper)
+  const theme = useCardTheme(pack.farge, meta.farge)
 
   const sips = useMemo(() => {
     const override =
@@ -93,10 +95,10 @@ export function OppdragCard({ card, pack, players, intensitet, korttyper, onNext
     setPhase('done')
   }
 
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
+  const accent = theme.accentBar
   const primaryActionClass = cn(
     'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-base shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:py-2.5 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+    theme.primaryActionClass
   )
 
   return (
@@ -109,11 +111,8 @@ export function OppdragCard({ card, pack, players, intensitet, korttyper, onNext
         {/* Badge */}
         <div className="flex justify-center">
           <div
-            className={cn(
-              'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-            )}
-            style={athina ? undefined : { backgroundColor: accent }}
+            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
             <span className="truncate">{card.tittel || meta.label}</span>
@@ -122,19 +121,12 @@ export function OppdragCard({ card, pack, players, intensitet, korttyper, onNext
 
         {/* Main card */}
         <div
-          className={cn(
-            'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-x-hidden overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-8.5rem)] landscape:gap-4 landscape:rounded-2xl landscape:p-5',
-            athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-          )}
-          style={{
-            boxShadow: athina
-              ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-              : '0 24px 45px rgba(0,0,0,0.16)',
-          }}
+          className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-x-hidden overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-8.5rem)] landscape:gap-4 landscape:rounded-2xl landscape:p-5"
+          style={theme.surface}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
           <div className="pointer-events-none absolute inset-x-0 top-0 h-28"
-            style={{ background: `linear-gradient(180deg, ${colorWithAlpha(accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }} />
+            style={{ background: `linear-gradient(180deg, ${theme.accentGlow}, transparent)` }} />
           {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
 
           <div className="relative z-10 flex flex-col items-center gap-5 md:gap-7 landscape:gap-4">
@@ -143,7 +135,7 @@ export function OppdragCard({ card, pack, players, intensitet, korttyper, onNext
               <>
                 <p className="text-5xl select-none landscape:text-4xl">🕵️</p>
                 <p className="text-center text-xl font-black text-white landscape:text-lg">Hemmelig oppdrag!</p>
-                <p className="text-center text-sm text-white/70">
+                <p className="text-center text-sm text-white/90">
                   Kun for <span className="font-black text-white">{agent}</span> sine øyne.
                   Alle andre — se vekk! 🙈
                 </p>
@@ -156,19 +148,20 @@ export function OppdragCard({ card, pack, players, intensitet, korttyper, onNext
             {phase === 'peek' && (
               <>
                 <div className="flex w-full items-center justify-between">
-                  <p className="text-xs font-bold uppercase tracking-widest text-white/60">Ditt hemmelige oppdrag</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-white/90">Ditt hemmelige oppdrag</p>
                   <span className={cn(
                     'tabular-nums text-sm font-black',
-                    peekCountdown <= 3 ? 'text-red-300 animate-pulse' : 'text-white/50'
+                    peekCountdown <= 3 ? 'text-red-300 animate-pulse' : 'text-white/90'
                   )}>{peekCountdown}s</span>
                 </div>
-                <p className="break-words text-center text-2xl font-semibold leading-snug text-white sm:text-3xl landscape:text-xl [overflow-wrap:anywhere]">
+                <p className="break-words text-center text-2xl font-bold leading-snug text-white sm:text-3xl landscape:text-xl [overflow-wrap:anywhere]">
                   {segments.map((seg, i) =>
                     seg.type === 'player' ? (
-                      <mark key={i} className={cn(
-                        'mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic shadow-sm',
-                        athina ? 'bg-white text-[#FF1493]' : 'bg-white/30 text-white'
-                      )}>
+                      <mark
+                    key={i}
+                    className="mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic shadow-sm"
+                    style={theme.playerMark}
+                  >
                         {seg.name}
                       </mark>
                     ) : <span key={i}>{seg.text}</span>
@@ -186,7 +179,7 @@ export function OppdragCard({ card, pack, players, intensitet, korttyper, onNext
                 <p className="text-center text-xl font-black text-white landscape:text-lg">
                   <span className={cn(athina ? 'text-white' : 'text-white')}>{agent}</span> har et hemmelig oppdrag!
                 </p>
-                <p className="text-center text-sm text-white/60">
+                <p className="text-center text-sm text-white/90">
                   Oppdraget varer ut spillet. De andre prøver å avsløre deg!
                 </p>
                 <button onClick={onNext} className={primaryActionClass}>Neste kort →</button>

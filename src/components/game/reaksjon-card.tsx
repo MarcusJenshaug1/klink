@@ -2,9 +2,10 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Check, Droplets } from 'lucide-react'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
+import { getCardTypeMeta } from '@/lib/game/card-types'
 import { getSips, formatSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
+import { useCardTheme } from '@/hooks/use-card-theme'
 import { cn } from '@/lib/utils'
 import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
 
@@ -31,6 +32,7 @@ function seedTwo(id: string, len: number): [number, number] {
 export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNext }: ReaksjonsCardProps) {
   const { isActive: athina } = useAthina()
   const meta = getCardTypeMeta(card.type, korttyper)
+  const theme = useCardTheme(pack.farge, meta.farge)
 
   const sips = useMemo(() => {
     const override =
@@ -111,10 +113,10 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
   const winnerMs = winnerName === p1 ? p1TapMs : p2TapMs
   const loserMs = winnerName === p1 ? p2TapMs : p1TapMs
 
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
+  const accent = theme.accentBar
   const primaryActionClass = cn(
     'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-base shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:py-2.5 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+    theme.primaryActionClass
   )
 
   // Split-screen vises i alle interaktive faser (arming + waiting + go).
@@ -152,11 +154,8 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
 
           <div className="flex justify-center">
             <div
-              className={cn(
-                'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-                athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-              )}
-              style={athina ? undefined : { backgroundColor: accent }}
+              className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            style={theme.badge}
             >
               <meta.icon className="w-3.5 h-3.5" />
               <span className="truncate">{card.tittel || meta.label}</span>
@@ -164,20 +163,13 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
           </div>
 
           <div
-            className={cn(
-              'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-md landscape:max-h-[calc(100dvh-6rem)] landscape:rounded-2xl',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-            )}
-            style={{
-              boxShadow: athina
-                ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-                : '0 24px 45px rgba(0,0,0,0.16)',
-            }}
+            className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-md landscape:max-h-[calc(100dvh-6rem)] landscape:rounded-2xl"
+          style={theme.surface}
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-28"
-              style={{ background: `linear-gradient(180deg, ${colorWithAlpha(accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }}
+              style={{ background: `linear-gradient(180deg, ${theme.accentGlow}, transparent)` }}
             />
             {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
 
@@ -205,7 +197,7 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
                 </div>
                 {/* Høyre i landscape: instruks + knapp */}
                 <div className="flex w-full flex-col items-center gap-3 landscape:flex-1 landscape:gap-3 landscape:items-stretch">
-                  <p className="text-center text-sm text-white/70 landscape:text-xs landscape:text-left">
+                  <p className="text-center text-sm text-white/90 landscape:text-xs landscape:text-left">
                     Begge legger en finger på sin side. Trykk «Klar» når dere er klare — så starter nedtellingen.
                   </p>
                   <button onClick={armUp} className={cn(primaryActionClass, 'landscape:py-2.5 landscape:text-sm')}>
@@ -222,7 +214,7 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
                   <div className="flex flex-1 flex-col items-center gap-2 rounded-2xl border border-green-400/40 bg-green-500/25 p-4">
                     <p className="text-2xl">🏆</p>
                     <p className="text-base font-black text-white">{winnerName}</p>
-                    <p className="text-xs text-white/50">
+                    <p className="text-xs text-white/90">
                       {winnerMs && winnerMs < 99_999 ? `${(winnerMs / 1000).toFixed(3)}s` : 'Tyvstart!'}
                     </p>
                     <p className="text-xs font-black text-green-300">Raskest!</p>
@@ -230,7 +222,7 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
                   <div className="flex flex-1 flex-col items-center gap-2 rounded-2xl border border-red-400/30 bg-red-500/20 p-4">
                     <p className="text-2xl">🍺</p>
                     <p className="text-base font-black text-white">{loserName}</p>
-                    <p className="text-xs text-white/50">
+                    <p className="text-xs text-white/90">
                       {loserMs && loserMs < 99_999 ? `${(loserMs / 1000).toFixed(3)}s` : 'Tyvstart!'}
                     </p>
                     <p className="flex items-center gap-1 text-xs font-black text-red-300">
@@ -244,7 +236,10 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
           </div>
 
           {phase === 'intro' && (
-            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/20 px-4 py-1.5 text-sm font-bold text-white/75 shadow-sm backdrop-blur-sm">
+            <span
+            className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+            style={theme.pill}
+          >
               <Droplets className="h-4 w-4 shrink-0" />
               {formatSips(sips)}
             </span>
@@ -297,10 +292,10 @@ function ReaksjonsSide({ phase, name, ready, tapMs, onTap }: SideProps) {
       <p className="text-2xl font-black text-white landscape:text-xl">{name}</p>
       <p className={cn(
         'text-base font-bold uppercase tracking-wider landscape:text-sm',
-        tapMs !== null ? 'text-white/60'
+        tapMs !== null ? 'text-white/90'
         : phase === 'go' ? 'animate-pulse text-white'
-        : phase === 'arming' && ready ? 'text-white/85'
-        : 'text-white/85'
+        : phase === 'arming' && ready ? 'text-white/90'
+        : 'text-white/90'
       )}>
         {tapMs !== null ? (tapMs >= 99_999 ? 'Tyvstart!' : 'Trykket!')
           : phase === 'arming' ? (ready ? 'Klar' : 'Trykk «Klar»')
@@ -308,7 +303,7 @@ function ReaksjonsSide({ phase, name, ready, tapMs, onTap }: SideProps) {
           : 'Vent…'}
       </p>
       {phase === 'arming' && ready && (
-        <Check className="h-6 w-6 text-white/70" />
+        <Check className="h-6 w-6 text-white/90" />
       )}
     </button>
   )

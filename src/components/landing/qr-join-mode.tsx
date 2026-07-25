@@ -38,7 +38,7 @@ export function QrJoinMode({ onUpdate }: QrJoinModeProps) {
     <div className="space-y-4">
       <p className={cn(
         'text-xs font-bold uppercase tracking-widest',
-        athina ? 'text-white/60' : 'text-forest/50'
+        athina ? 'text-white/60' : 'text-forest/80'
       )}>
         Spillere
       </p>
@@ -63,7 +63,7 @@ export function QrJoinMode({ onUpdate }: QrJoinModeProps) {
           </p>
           <p className={cn(
             'text-xs font-semibold break-all',
-            athina ? 'text-white/50' : 'text-forest/40'
+            athina ? 'text-white/50' : 'text-forest/70'
           )}>
             {joinUrl || 'klinkn.no/join/…'}
           </p>
@@ -73,7 +73,7 @@ export function QrJoinMode({ onUpdate }: QrJoinModeProps) {
         <div className={cn(
           'flex items-center gap-1.5 text-xs font-semibold',
           connected
-            ? athina ? 'text-white/60' : 'text-forest/50'
+            ? athina ? 'text-white/60' : 'text-forest/80'
             : 'text-red-500/70'
         )}>
           {connected
@@ -93,7 +93,7 @@ export function QrJoinMode({ onUpdate }: QrJoinModeProps) {
             <div key={name} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
               <span className={cn(
                 'text-sm font-black w-5 text-center shrink-0 tabular-nums',
-                athina ? 'text-white/30' : 'text-forest/30'
+                athina ? 'text-white/30' : 'text-forest/70'
               )}>
                 {i + 1}
               </span>
@@ -110,7 +110,7 @@ export function QrJoinMode({ onUpdate }: QrJoinModeProps) {
                   'shrink-0 w-11 h-11 -my-2 rounded-full flex items-center justify-center transition-colors',
                   athina
                     ? 'text-white/25 hover:text-white/60 hover:bg-white/10'
-                    : 'text-forest/25 hover:text-forest/50 hover:bg-forest/8'
+                    : 'text-forest/70 hover:text-forest/80 hover:bg-forest/8'
                 )}
               >
                 <X className="w-3.5 h-3.5" />
@@ -121,7 +121,7 @@ export function QrJoinMode({ onUpdate }: QrJoinModeProps) {
       ) : (
         <div className={cn(
           'flex flex-col items-center gap-2 py-6 text-center',
-          athina ? 'text-white/40' : 'text-forest/40'
+          athina ? 'text-white/40' : 'text-forest/70'
         )}>
           <Users className="w-8 h-8 opacity-40" />
           <p className="text-sm font-semibold">Spillere som skanner QR-koden dukker opp her</p>
@@ -147,7 +147,7 @@ export function QrJoinMode({ onUpdate }: QrJoinModeProps) {
           maxLength={20}
           className={cn(
             'flex-1 bg-transparent font-semibold text-base focus:outline-none min-w-0',
-            athina ? 'text-white placeholder:text-white/40' : 'text-forest placeholder:text-forest/40'
+            athina ? 'text-white placeholder:text-white/55' : 'text-forest placeholder:text-forest/55'
           )}
         />
         <button
@@ -167,7 +167,7 @@ export function QrJoinMode({ onUpdate }: QrJoinModeProps) {
       {customCards.length > 0 && (
         <p className={cn(
           'text-xs text-center font-semibold',
-          athina ? 'text-white/50' : 'text-forest/40'
+          athina ? 'text-white/50' : 'text-forest/70'
         )}>
           {customCards.length} eget kort sendt inn
         </p>

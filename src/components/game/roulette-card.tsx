@@ -2,9 +2,10 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { Droplets } from 'lucide-react'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
+import { getCardTypeMeta } from '@/lib/game/card-types'
 import { getSips, formatSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
+import { useCardTheme } from '@/hooks/use-card-theme'
 import { cn } from '@/lib/utils'
 import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
 
@@ -27,6 +28,7 @@ function seedNum(id: string, max: number): number {
 export function RouletteCard({ card, pack, players, intensitet, korttyper, onNext }: RouletteCardProps) {
   const { isActive: athina } = useAthina()
   const meta = getCardTypeMeta(card.type, korttyper)
+  const theme = useCardTheme(pack.farge, meta.farge)
 
   const sips = useMemo(() => {
     const override =
@@ -64,10 +66,10 @@ export function RouletteCard({ card, pack, players, intensitet, korttyper, onNex
     }
   }
 
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
+  const accent = theme.accentBar
   const primaryActionClass = cn(
     'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-base shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:py-2.5 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+    theme.primaryActionClass
   )
 
   return (
@@ -80,11 +82,8 @@ export function RouletteCard({ card, pack, players, intensitet, korttyper, onNex
         {/* Category badge */}
         <div className="flex justify-center">
           <div
-            className={cn(
-              'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-            )}
-            style={athina ? undefined : { backgroundColor: accent }}
+            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
             <span className="truncate">{card.tittel || meta.label}</span>
@@ -93,22 +92,18 @@ export function RouletteCard({ card, pack, players, intensitet, korttyper, onNex
 
         {/* Main card */}
         <div
-          className={cn(
-            'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-4',
-            athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-          )}
+          className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-4"
           style={{
+            ...theme.surface,
             boxShadow: bang !== null
               ? '0 0 0 3px rgba(220,38,38,0.7), 0 24px 45px rgba(0,0,0,0.24)'
-              : athina
-                ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-                : '0 24px 45px rgba(0,0,0,0.16)',
+              : theme.surface.boxShadow,
           }}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: bang !== null ? '#dc2626' : accent }} />
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-28"
-            style={{ background: `linear-gradient(180deg, ${colorWithAlpha(bang !== null ? '#dc2626' : accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }}
+            style={{ background: `linear-gradient(180deg, ${theme.accentGlow}, transparent)` }}
           />
           {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
 
@@ -119,10 +114,10 @@ export function RouletteCard({ card, pack, players, intensitet, korttyper, onNex
                 {/* Current player */}
                 {currentPlayer && (
                   <div className="flex flex-col items-center gap-1 landscape:flex-row landscape:gap-2">
-                    <p className="text-xs font-bold uppercase tracking-widest text-white/60">Velger kammer</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-white/90">Velger kammer</p>
                     <span
-                      className="rounded-full px-5 py-2 text-lg font-black text-white landscape:px-3 landscape:py-1 landscape:text-sm"
-                      style={{ backgroundColor: colorWithAlpha(accent, 0.35, 'rgba(255,255,255,0.2)') }}
+                      className="rounded-full px-5 py-2 text-lg font-black landscape:px-3 landscape:py-1 landscape:text-sm"
+                      style={theme.playerMark}
                     >
                       {currentPlayer}
                     </span>
@@ -155,7 +150,7 @@ export function RouletteCard({ card, pack, players, intensitet, korttyper, onNex
                 {(() => {
                   const remaining = CHAMBERS - tapped.length
                   return (
-                    <p className="text-center text-xs text-white/60">
+                    <p className="text-center text-xs text-white/90">
                       {remaining} kammer igjen · sjanse: <span className="font-black text-white">1 av {remaining}</span>
                     </p>
                   )
@@ -168,7 +163,7 @@ export function RouletteCard({ card, pack, players, intensitet, korttyper, onNex
                 <p className="text-2xl font-black text-white">BANG!</p>
                 {currentPlayer && (
                   <>
-                    <p className="text-xs font-bold uppercase tracking-widest text-white/60">Drikker</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-white/90">Drikker</p>
                     <span className={cn(
                       'rounded-full px-6 py-2.5 text-2xl font-black',
                       athina ? 'bg-white text-[#FF1493]' : 'bg-white text-forest'
@@ -191,7 +186,10 @@ export function RouletteCard({ card, pack, players, intensitet, korttyper, onNex
         </div>
 
         {bang === null && (
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/20 px-4 py-1.5 text-sm font-bold text-white/75 shadow-sm backdrop-blur-sm">
+          <span
+            className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+            style={theme.pill}
+          >
             <Droplets className="h-4 w-4 shrink-0" />
             {formatSips(sips)}
           </span>

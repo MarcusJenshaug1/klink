@@ -41,13 +41,13 @@ export default function JoinPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <p className={cn('font-display text-5xl font-black tracking-tight leading-none', athina ? 'text-white' : 'text-forest')}>Klink</p>
-          <p className={cn('font-semibold mt-1 text-sm', athina ? 'text-white/70' : 'text-forest/60')}>Bli med i et spill</p>
+          <p className={cn('font-semibold mt-1 text-sm', athina ? 'text-white/70' : 'text-forest/80')}>Bli med i et spill</p>
         </div>
 
         <div className={cn('backdrop-blur-sm rounded-3xl p-6 shadow-lg', athina ? 'bg-white/18' : 'bg-white/60')}>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="join-code" className={cn('block text-xs font-bold uppercase tracking-widest mb-3', athina ? 'text-white/60' : 'text-forest/50')}>
+              <label htmlFor="join-code" className={cn('block text-xs font-bold uppercase tracking-widest mb-3', athina ? 'text-white/60' : 'text-forest/80')}>
                 Skriv inn spillkoden
               </label>
               <input
@@ -61,7 +61,7 @@ export default function JoinPage() {
                 aria-describedby={error ? 'join-code-error' : undefined}
                 className={cn(
                   'w-full bg-transparent border-b-2 outline-none font-black text-2xl sm:text-3xl py-2 tracking-[0.2em] text-center transition-colors',
-                  athina ? 'border-white/20 focus:border-white/60 text-white placeholder:text-white/25' : 'border-forest/20 focus:border-forest/60 text-forest placeholder:text-forest/20'
+                  athina ? 'border-white/20 focus:border-white/60 text-white placeholder:text-white/55' : 'border-forest/20 focus:border-forest/60 text-forest placeholder:text-forest/55'
                 )}
               />
               {error && (
@@ -83,12 +83,12 @@ export default function JoinPage() {
           </form>
         </div>
 
-        <p className={cn('text-center text-xs mt-4 font-medium', athina ? 'text-white/50' : 'text-forest/40')}>
-          <Link href="/" className={cn('underline', athina ? 'hover:text-white/75' : 'hover:text-forest/60')}>← Tilbake til forsiden</Link>
+        <p className={cn('text-center text-xs mt-4 font-medium', athina ? 'text-white/50' : 'text-forest/70')}>
+          <Link href="/" className={cn('underline', athina ? 'hover:text-white/75' : 'hover:text-forest/80')}>← Tilbake til forsiden</Link>
         </p>
       </div>
 
-      <p className={cn('text-center text-xs mt-6 flex items-center gap-1.5', athina ? 'text-white/50' : 'text-forest/40')}>
+      <p className={cn('text-center text-xs mt-6 flex items-center gap-1.5', athina ? 'text-white/50' : 'text-forest/70')}>
         <Beer className="w-3.5 h-3.5" />
         18+ · Drikk ansvarlig
       </p>

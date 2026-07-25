@@ -262,7 +262,7 @@ export default function GamePage() {
           <span
             className={cn(
               'rounded-full px-4 py-2 text-xs font-bold tracking-wide shadow-xl backdrop-blur-sm',
-              athina ? 'bg-white/30 text-white' : 'bg-black/55 text-white'
+              athina ? 'bg-[#78063F]/85 text-white' : 'bg-black/60 text-white'
             )}
           >
             Trykk Neste eller swipe ← → for å bla
@@ -279,7 +279,7 @@ export default function GamePage() {
         >
           <Pause className="w-14 h-14 opacity-75" />
           <p className="font-display text-3xl font-black">Pause</p>
-          <p className="text-sm text-white/70">Trykk for å fortsette</p>
+          <p className="text-sm text-white/90">Trykk for å fortsette</p>
         </button>
       )}
 

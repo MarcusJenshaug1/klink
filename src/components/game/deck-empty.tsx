@@ -53,7 +53,7 @@ export function DeckEmpty({ onReshuffle, onNewPacks, onReset }: DeckEmptyProps) 
         <h2 className={cn('font-display text-4xl font-black mb-2 text-center', athina ? 'text-white' : 'text-forest')}>
           Kortstokken er tom!
         </h2>
-        <p className={cn('font-medium mb-6 text-center', athina ? 'text-white/70' : 'text-forest/50')}>
+        <p className={cn('font-medium mb-6 text-center', athina ? 'text-white/85' : 'text-forest/80')}>
           Hva vil dere gjøre?
         </p>
 
@@ -65,14 +65,14 @@ export function DeckEmpty({ onReshuffle, onNewPacks, onReset }: DeckEmptyProps) 
           <div className={cn('flex flex-col items-center gap-0.5', athina ? 'text-white' : 'text-forest')}>
             <Sparkles className="w-4 h-4 opacity-70" />
             <p className="text-xl font-black tabular-nums leading-none">{cardCount}</p>
-            <p className={cn('text-[10px] font-bold uppercase tracking-widest', athina ? 'text-white/65' : 'text-forest/50')}>
+            <p className={cn('text-[10px] font-bold uppercase tracking-widest', athina ? 'text-white/85' : 'text-forest/80')}>
               kort spilt
             </p>
           </div>
           <div className={cn('flex flex-col items-center gap-0.5', athina ? 'text-white' : 'text-forest')}>
             <Users className="w-4 h-4 opacity-70" />
             <p className="text-xl font-black tabular-nums leading-none">{playerCount}</p>
-            <p className={cn('text-[10px] font-bold uppercase tracking-widest', athina ? 'text-white/65' : 'text-forest/50')}>
+            <p className={cn('text-[10px] font-bold uppercase tracking-widest', athina ? 'text-white/85' : 'text-forest/80')}>
               spiller{playerCount !== 1 ? 'e' : ''}
             </p>
           </div>
@@ -121,7 +121,7 @@ export function DeckEmpty({ onReshuffle, onNewPacks, onReset }: DeckEmptyProps) 
             onClick={onReset}
             className={cn(
               'w-full min-h-[52px] rounded-2xl font-semibold text-base flex items-center justify-center gap-2 active:scale-95 transition-all',
-              athina ? 'text-white/55 hover:text-white/75' : 'text-forest/40 hover:text-forest/60'
+              athina ? 'text-white/85 hover:text-white' : 'text-forest/70 hover:text-forest/80'
             )}
           >
             <Home className="w-4 h-4" />
