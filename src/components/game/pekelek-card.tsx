@@ -84,7 +84,7 @@ export function PekelekCard({ card, pack, players, intensitet, korttyper, onNext
 
   return (
     <div
-      className="absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-10 landscape:pt-10 landscape:pb-14"
+      className="game-shell absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-10 landscape:pt-10 landscape:pb-14"
       style={{ backgroundColor: athina ? 'transparent' : pack.farge }}
     >
       {/* Fullskjerm-overlay i countdown og pek */}
@@ -98,8 +98,8 @@ export function PekelekCard({ card, pack, players, intensitet, korttyper, onNext
           {countdownNum !== null && (
             <p
               key={phase}
-              className="font-display font-black tabular-nums animate-bounce-in"
-              style={{ fontSize: '14rem', lineHeight: 1 }}
+              className="font-display font-black tabular-nums animate-bounce-in leading-none"
+              style={{ fontSize: 'min(14rem, 55dvh)' }}
             >
               {countdownNum}
             </p>
@@ -119,7 +119,7 @@ export function PekelekCard({ card, pack, players, intensitet, korttyper, onNext
         {/* Badge */}
         <div className="flex justify-center">
           <div
-            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            className="game-badge inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
             style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
@@ -129,7 +129,7 @@ export function PekelekCard({ card, pack, players, intensitet, korttyper, onNext
 
         {/* Hovedkort */}
         <div
-          className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-2 landscape:rounded-2xl landscape:p-4"
+          className="game-card relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-2 landscape:rounded-2xl landscape:p-4"
           style={theme.surface}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
@@ -187,7 +187,7 @@ export function PekelekCard({ card, pack, players, intensitet, korttyper, onNext
 
         {phase === 'ready' && (
           <span
-            className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+            className="game-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
             style={theme.pill}
           >
             <Droplets className="h-4 w-4 shrink-0" />

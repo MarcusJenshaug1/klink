@@ -124,7 +124,7 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
 
   return (
     <div
-      className="absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-10 landscape:pt-10 landscape:pb-14"
+      className="game-shell absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-10 landscape:pt-10 landscape:pb-14"
       style={{ backgroundColor: athina ? 'transparent' : pack.farge }}
     >
       {showSplitScreen && (
@@ -154,7 +154,7 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
 
           <div className="flex justify-center">
             <div
-              className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+              className="game-badge inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
             style={theme.badge}
             >
               <meta.icon className="w-3.5 h-3.5" />
@@ -163,7 +163,7 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
           </div>
 
           <div
-            className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-md landscape:max-h-[calc(100dvh-6rem)] landscape:rounded-2xl"
+            className="game-card relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-md landscape:max-h-[calc(100dvh-6rem)] landscape:rounded-2xl"
           style={theme.surface}
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
@@ -237,7 +237,7 @@ export function ReaksjonsCard({ card, pack, players, intensitet, korttyper, onNe
 
           {phase === 'intro' && (
             <span
-            className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+            className="game-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
             style={theme.pill}
           >
               <Droplets className="h-4 w-4 shrink-0" />

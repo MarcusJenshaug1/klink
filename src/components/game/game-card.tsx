@@ -244,7 +244,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
 
   return (
     <div
-      className="absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-20 landscape:pt-14 landscape:pb-20"
+      className="game-shell absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-20 landscape:pt-14 landscape:pb-20"
       style={{ backgroundColor: athina ? 'transparent' : pack.farge }}
     >
 
@@ -274,7 +274,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
         {/* Category badge — above card */}
         <div className="flex justify-center">
           <div
-            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            className="game-badge inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
             style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
@@ -284,7 +284,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
 
           {/* Main card — frosted glass */}
           <div
-            className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-x-hidden overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop-blur-md transition-all duration-500 sm:p-7 md:gap-7 md:p-10 lg:p-12 landscape:max-h-[calc(100dvh-8.5rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-5 lg:landscape:gap-6 lg:landscape:p-10"
+            className="game-card relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-x-hidden overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop-blur-md transition-all duration-500 sm:p-7 md:gap-7 md:p-10 lg:p-12 landscape:max-h-[calc(100dvh-8.5rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-5 lg:landscape:gap-6 lg:landscape:p-10"
             style={theme.surface}
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
@@ -295,7 +295,8 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
             {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
 
             {/* Card text */}
-            <div className="relative z-10 flex flex-col gap-5 md:gap-7 landscape:gap-3 lg:landscape:gap-6">
+            <div className="game-card-body relative z-10 flex flex-col gap-5 md:gap-7 landscape:gap-3 lg:landscape:gap-6">
+              <div className="game-card-main flex min-w-0 flex-col gap-5 md:gap-7 landscape:gap-3 lg:landscape:gap-6">
               <p
                 className={cn('break-words text-center [overflow-wrap:anywhere]', theme.questionClass, cardTextClass)}
                 style={theme.questionStyle}
@@ -318,7 +319,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
               {/* Utfordring */}
               {utfordringSegments && (
                 <div
-                  className="flex items-start gap-3 rounded-2xl border px-4 py-3"
+                  className="game-inner-panel flex items-start gap-3 rounded-2xl border px-4 py-3"
                   style={theme.innerPanel}
                 >
                   <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-white/90" />
@@ -350,9 +351,11 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
                 </div>
               )}
 
+              </div>
+
               {/* Timer */}
               {hasTimer && (
-                <div className="flex flex-col items-center gap-3">
+                <div className="game-card-side flex flex-col items-center gap-3">
 
                   {timerPhase === 'idle' && !timerAutoStart && (
                     <button
@@ -365,9 +368,9 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
                   )}
 
                   {timerPhase === 'delay' && (
-                    <div className="flex w-full animate-pulse flex-col items-center gap-1 rounded-2xl bg-black/30 px-5 py-4">
+                    <div className="game-inner-panel flex w-full animate-pulse flex-col items-center gap-1 rounded-2xl bg-black/30 px-5 py-4">
                       <p className="text-xs font-bold uppercase tracking-widest text-white/85">Gjør deg klar…</p>
-                      <p className="font-black tabular-nums text-white" style={{ fontSize: '3rem', lineHeight: 1 }}>
+                      <p className="game-timer-small font-black tabular-nums text-white text-5xl leading-none">
                         {delayCountdown}
                       </p>
                     </div>
@@ -378,7 +381,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
                       {timerSynlig && (
                         <div className="flex flex-col items-center gap-1">
                           <p className="text-xs font-bold uppercase tracking-widest text-white/85">Nedtelling</p>
-                          <p className="text-center font-black tabular-nums text-white landscape:text-6xl" style={{ fontSize: '5rem', lineHeight: 1 }}>
+                          <p className="game-timer text-center font-black tabular-nums text-white text-[5rem] leading-none landscape:text-6xl">
                             {countdownDisplay}
                           </p>
                         </div>
@@ -396,7 +399,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
                   )}
 
                   {timerPhase === 'result' && timerSynlig && (
-                    <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-black/35 px-5 py-4 text-center">
+                    <div className="game-inner-panel flex w-full flex-col items-center gap-2 rounded-2xl bg-black/35 px-5 py-4 text-center">
                       <p className="flex items-center gap-2 text-2xl font-black text-white">
                         Tid er ute! <Sparkles className="h-6 w-6 text-yellow-300" />
                       </p>
@@ -410,7 +413,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
                   )}
 
                   {timerPhase === 'result' && !timerSynlig && (
-                    <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-black/35 px-5 py-4 text-center">
+                    <div className="game-inner-panel flex w-full flex-col items-center gap-2 rounded-2xl bg-black/35 px-5 py-4 text-center">
                       <p className="text-sm font-semibold text-white/90">
                         Du bommet med <span className="font-black text-white">{diffSec} sek</span>
                       </p>
@@ -435,7 +438,7 @@ function StandardGameCard({ card, pack, players, intensitet, korttyper, onNext }
           {/* Sip pill — centered below card */}
           {(timerPhase !== 'result' || timerSynlig) && (
             <span
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+              className="game-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
               style={theme.pill}
             >
               <Droplets className="h-4 w-4 shrink-0" />

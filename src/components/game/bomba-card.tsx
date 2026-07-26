@@ -221,7 +221,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
 
   return (
     <div
-      className="absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-10 landscape:pt-10 landscape:pb-14"
+      className="game-shell absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-10 landscape:pt-10 landscape:pb-14"
       style={{ backgroundColor: athina ? 'transparent' : pack.farge }}
     >
       <div className="flex min-h-0 w-full max-w-sm flex-col items-center gap-3 md:max-w-xl md:gap-5 lg:max-w-2xl xl:max-w-3xl landscape:max-w-3xl landscape:gap-2 lg:landscape:max-w-4xl">
@@ -229,7 +229,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
         {/* Category badge */}
         <div className="flex justify-center">
           <div
-            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            className="game-badge inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
             style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
@@ -239,7 +239,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
 
         {/* Main card */}
         <div
-          className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-4"
+          className="game-card relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-6rem)] landscape:gap-3 landscape:rounded-2xl landscape:p-4"
           style={{
             ...theme.surface,
             boxShadow: exploded
@@ -265,7 +265,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
               <>
                 {/* Venstre i landscape: bomb */}
                 <div className="flex flex-col items-center gap-3 landscape:shrink-0 landscape:basis-1/3">
-                  <div className="text-7xl landscape:text-6xl select-none">
+                  <div className="game-visual text-7xl landscape:text-6xl select-none">
                     💣
                   </div>
                 </div>
@@ -278,14 +278,14 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
                   {startName && (
                     <span
                       className={cn(
-                        'rounded-full px-6 py-2 text-2xl font-black landscape:text-xl landscape:py-1.5',
+                        'game-name rounded-full px-6 py-2 text-2xl font-black landscape:text-xl landscape:py-1.5',
                         athina ? 'bg-white text-[#FF1493]' : 'bg-white text-forest'
                       )}
                     >
                       {startName}
                     </span>
                   )}
-                  <p className="text-center text-sm text-white/90 leading-snug landscape:text-xs landscape:text-left">
+                  <p className="game-note text-center text-sm text-white/90 leading-snug landscape:text-xs landscape:text-left">
                     Gi mobilen til {startName ?? 'første spiller'} og trykk Start. Skjermen viser hvem hen skal gi bomba videre til. Den som holder mobilen når det smeller, drikker {formatSips(sips)}.
                   </p>
                   {card.innhold && (
@@ -337,7 +337,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
                     </p>
                     {nextRecipient && (
                       <span
-                        className="rounded-full px-6 py-2.5 text-3xl font-black landscape:text-2xl landscape:py-1.5"
+                        className="game-name rounded-full px-6 py-2.5 text-3xl font-black landscape:text-2xl landscape:py-1.5"
                         style={theme.playerMark}
                       >
                         {nextRecipient}
@@ -380,7 +380,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
               /* Exploded */
               <>
                 <div className="flex flex-col items-center gap-3 landscape:flex-row landscape:gap-5 landscape:w-full">
-                  <div className="text-7xl landscape:text-6xl select-none">💥</div>
+                  <div className="game-visual text-7xl landscape:text-6xl select-none">💥</div>
                   <div className="flex flex-col items-center gap-2 landscape:items-start landscape:flex-1">
                     <p className="text-center text-2xl font-black text-white landscape:text-left">BOOM!</p>
                     {holder && (
@@ -413,7 +413,7 @@ export function BombaCard({ card, pack, players, intensitet, korttyper, onNext }
 
         {!exploded && (
           <span
-            className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+            className="game-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
             style={theme.pill}
           >
             <Droplets className="h-4 w-4 shrink-0" />

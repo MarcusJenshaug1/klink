@@ -48,7 +48,7 @@ function PlayingCard({ card: c, faceDown = false, small = false }: { card: CardV
   if (faceDown) {
     return (
       <div className={cn(
-        'flex items-center justify-center rounded-xl border-2 border-white/20 bg-forest/80 shadow-lg select-none',
+        'game-playing-card flex items-center justify-center rounded-xl border-2 border-white/20 bg-forest/80 shadow-lg select-none',
         small ? 'h-16 w-11' : 'h-28 w-20 landscape:h-20 landscape:w-14'
       )}>
         <span className="text-2xl opacity-30">🂠</span>
@@ -57,7 +57,7 @@ function PlayingCard({ card: c, faceDown = false, small = false }: { card: CardV
   }
   return (
     <div className={cn(
-      'flex flex-col rounded-xl border-2 border-white/20 bg-white shadow-lg select-none',
+      'game-playing-card flex flex-col rounded-xl border-2 border-white/20 bg-white shadow-lg select-none',
       small ? 'h-16 w-11 p-1' : 'h-28 w-20 p-2 landscape:h-20 landscape:w-14',
       red ? 'text-red-600' : 'text-slate-900'
     )}>
@@ -141,13 +141,13 @@ export function BussenCard({ card, pack, players, intensitet, korttyper, onNext 
     theme.primaryActionClass
   )
   const choiceClass = cn(
-    'flex-1 rounded-2xl py-3.5 text-sm font-black text-white transition-all hover:opacity-90 active:scale-95 landscape:py-2.5',
-    athina ? 'bg-white/20 hover:bg-white/30' : 'bg-white/20 hover:bg-white/30'
+    'game-action flex-1 rounded-2xl border border-white/40 py-3.5 text-sm font-black text-white transition-all hover:opacity-90 active:scale-95 landscape:py-2.5',
+    'bg-black/35 hover:bg-black/45'
   )
 
   return (
     <div
-      className="absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-10 landscape:pt-10 landscape:pb-14"
+      className="game-shell absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-10 landscape:pt-10 landscape:pb-14"
       style={{ backgroundColor: athina ? 'transparent' : pack.farge }}
     >
       <div className="flex min-h-0 w-full max-w-sm flex-col items-center gap-3 md:max-w-xl md:gap-5 lg:max-w-2xl xl:max-w-3xl landscape:max-w-4xl landscape:gap-2 lg:landscape:max-w-5xl">
@@ -155,7 +155,7 @@ export function BussenCard({ card, pack, players, intensitet, korttyper, onNext 
         {/* Badge */}
         <div className="flex justify-center">
           <div
-            className="inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
+            className="game-badge inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-sm backdrop-blur-sm sm:max-w-sm"
             style={theme.badge}
           >
             <meta.icon className="w-3.5 h-3.5" />
@@ -165,7 +165,7 @@ export function BussenCard({ card, pack, players, intensitet, korttyper, onNext 
 
         {/* Main card */}
         <div
-          className="relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-4 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:p-8 landscape:max-h-[calc(100dvh-5.5rem)] landscape:gap-2 landscape:rounded-2xl landscape:p-3"
+          className="game-card relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-4 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:p-8 landscape:max-h-[calc(100dvh-5.5rem)] landscape:gap-2 landscape:rounded-2xl landscape:p-3"
           style={theme.surface}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
@@ -173,13 +173,13 @@ export function BussenCard({ card, pack, players, intensitet, korttyper, onNext 
             style={{ background: `linear-gradient(180deg, ${theme.accentGlow}, transparent)` }} />
           {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
 
-          <div className="relative z-10 flex flex-col items-center gap-4 landscape:gap-2">
+          <div className="game-split relative z-10 flex flex-col items-center gap-4 landscape:gap-2">
 
             {/* Passenger */}
             {passenger && (
-              <div className="flex flex-col items-center gap-1 landscape:flex-row landscape:gap-2">
+              <div className="game-passenger flex flex-col items-center gap-1 landscape:flex-row landscape:gap-2">
                 <p className="text-xs font-bold uppercase tracking-widest text-white/90">Passasjer</p>
-                <span className="rounded-full px-5 py-2 text-base font-black landscape:px-3 landscape:py-1 landscape:text-sm"
+                <span className="game-name rounded-full px-5 py-2 text-base font-black landscape:px-3 landscape:py-1 landscape:text-sm"
                   style={theme.playerMark}>
                   {passenger}
                 </span>
@@ -188,6 +188,7 @@ export function BussenCard({ card, pack, players, intensitet, korttyper, onNext 
 
             {!done ? (
               <>
+                <div className="game-board flex w-full flex-col items-center gap-4 landscape:gap-2">
                 {/* Step dots + hopp over */}
                 <div className="flex w-full items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
@@ -226,9 +227,10 @@ export function BussenCard({ card, pack, players, intensitet, korttyper, onNext 
                 <div className="flex justify-center">
                   <PlayingCard card={currentDraw} faceDown={!revealed} />
                 </div>
+                </div>
 
                 {!revealed ? (
-                  <div className="flex w-full gap-2">
+                  <div className="game-choice-row flex w-full gap-2">
                     {step === 0 && (
                       <>
                         <button onClick={() => answerStep0('rød')} className={cn(choiceClass, 'text-rose-300')}>🔴 Rød</button>
@@ -248,7 +250,7 @@ export function BussenCard({ card, pack, players, intensitet, korttyper, onNext 
                       </>
                     )}
                     {step === 3 && (
-                      <div className="grid w-full grid-cols-4 gap-2">
+                      <div className="game-choice-row grid w-full grid-cols-4 gap-2">
                         {ALL_SUITS.map(s => (
                           <button key={s} onClick={() => answerStep3(s)}
                             className={cn(choiceClass, isRed(s) ? 'text-rose-300' : 'text-slate-200')}>
@@ -309,7 +311,7 @@ export function BussenCard({ card, pack, players, intensitet, korttyper, onNext 
 
         {!done && (
           <span
-            className="inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
+            className="game-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold shadow-sm backdrop-blur-sm"
             style={theme.pill}
           >
             <Droplets className="h-4 w-4 shrink-0" />

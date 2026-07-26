@@ -25,7 +25,7 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
   // Mørk scrim under ikonene: HUD-en ligger rett på pakkefargen, som kan være
   // lys (lime, oransje). Hvite ikoner på hvitt glass forsvant helt der.
   const iconButtonClass = cn(
-    'flex h-11 w-11 items-center justify-center rounded-full border text-white shadow-sm backdrop-blur-sm transition-all hover:bg-black/55 active:scale-90 disabled:pointer-events-none disabled:opacity-45',
+    'game-hud-btn flex h-11 w-11 items-center justify-center rounded-full border text-white shadow-sm backdrop-blur-sm transition-all hover:bg-black/55 active:scale-90 disabled:pointer-events-none disabled:opacity-45',
     athina ? 'border-white/35 bg-[#78063f]/80' : 'border-white/35 bg-black/40'
   )
 
@@ -42,7 +42,7 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
 
       {/* Top bar */}
       <div
-        className="absolute top-[env(safe-area-inset-top,0px)] left-0 right-0 flex justify-between items-center px-4 pt-5 pointer-events-auto"
+        className="game-hud-top absolute top-[env(safe-area-inset-top,0px)] left-0 right-0 flex justify-between items-center px-4 pt-5 pointer-events-auto"
       >
         <button
           onClick={onInfo}
@@ -66,7 +66,7 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
       </div>
 
       {/* Bottom bar */}
-      <div className="absolute bottom-[env(safe-area-inset-bottom,0px)] left-0 right-0 flex justify-between items-center px-4 pb-6 pointer-events-auto">
+      <div className="game-hud-bottom absolute bottom-[env(safe-area-inset-bottom,0px)] left-0 right-0 flex justify-between items-center px-4 pb-6 pointer-events-auto">
 
         <div className="flex items-center gap-2">
           <button
@@ -124,7 +124,7 @@ export function GameHud({ onInfo, onClose, onNext, onPrev, onPlayers, onFlag, on
             aria-label="Neste kort"
             disabled={isTransitioning}
             className={cn(
-              'flex h-14 min-w-28 items-center justify-center gap-1.5 rounded-full px-5 text-base font-black shadow-xl ring-2 ring-black/25 transition-all hover:opacity-95 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-60',
+              'game-hud-next flex h-14 min-w-28 items-center justify-center gap-1.5 rounded-full px-5 text-base font-black shadow-xl ring-2 ring-black/25 transition-all hover:opacity-95 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-60',
               athina ? 'bg-white text-[#B4005F]' : 'bg-lime text-forest'
             )}
           >

@@ -82,10 +82,10 @@ export function useCardTheme(packColor: string, accentColor?: string): CardTheme
           borderColor: 'rgba(255, 255, 255, 0.28)',
         },
         playerMark: { backgroundColor: '#FFFFFF', color: ATHINA_DEEP },
-        questionClass: 'font-bold text-white',
+        questionClass: 'game-question font-bold text-white',
         questionStyle: { textShadow: TEXT_SHADOW },
-        primaryActionClass: 'bg-white text-[#B4005F]',
-        secondaryActionClass: 'border border-white/50 bg-white/12 text-white',
+        primaryActionClass: 'game-action bg-white text-[#B4005F]',
+        secondaryActionClass: 'game-action border border-white/50 bg-white/12 text-white',
       }
     }
 
@@ -113,10 +113,10 @@ export function useCardTheme(packColor: string, accentColor?: string): CardTheme
         borderColor: 'rgba(255, 255, 255, 0.22)',
       },
       playerMark: { backgroundColor: '#FFFFFF', color: darkenForWhiteText(accent, 4.5) },
-      questionClass: 'font-bold text-white',
+      questionClass: 'game-question font-bold text-white',
       questionStyle: { textShadow: TEXT_SHADOW },
-      primaryActionClass: 'bg-lime text-forest',
-      secondaryActionClass: 'border border-white/45 bg-white/10 text-white',
+      primaryActionClass: 'game-action bg-lime text-forest',
+      secondaryActionClass: 'game-action border border-white/45 bg-white/10 text-white',
     }
   }, [athina, packColor, accentColor])
 }
