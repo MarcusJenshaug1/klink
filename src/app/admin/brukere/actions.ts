@@ -8,7 +8,7 @@ import type { AdminRolle } from '@/hooks/use-admin-role'
 function getAppUrl() {
   if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL
   if (process.env.NODE_ENV === 'production') return 'https://www.klinkn.no'
-  return 'http://localhost:3000'
+  return 'http://localhost:3390'
 }
 
 async function verifySuperAdmin() {

@@ -14,3 +14,8 @@ Mønster:
 - Glass-containers: `athina ? 'bg-white/18' : 'bg-white/60'`
 
 Sider som **ikke** trenger Athina: `admin/*`, `join/[code]` (player-facing på spillernes mobiltelefon)
+
+## Porter (faste, se ~/.claude/skills/dev-ports)
+
+N=39, blokk 3390-3399. Next 3390.
+Port opptatt = gjenglemt prosess, ikke bytt port. Standardportene 3000/5173/6006/54321 skal ikke brukes.
