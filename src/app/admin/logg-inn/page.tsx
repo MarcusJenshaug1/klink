@@ -2,6 +2,7 @@
 
 import { useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { Wordmark } from '@/components/ui/wordmark'
 import { LoginForm } from '@/components/admin/login-form'
 
 const LONG_PRESS_MS = 1500
@@ -36,8 +37,9 @@ export default function AdminLoginPage() {
           onPointerCancel={cancel}
           title="Hold for å gå tilbake"
         >
-          <h1 className="font-display font-black text-5xl text-lime leading-none mb-2">
-            Klink
+          <h1 className="text-5xl text-lime leading-none mb-3">
+            <span className="sr-only">Klink</span>
+            <Wordmark />
           </h1>
           <p className="text-white/50 text-sm font-medium">Admin</p>
         </div>

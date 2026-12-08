@@ -9,6 +9,7 @@ import { DeckEmpty } from '@/components/game/deck-empty'
 import { ExitSheet, FlagSheet, GameMenu, PlayersSheet, RulesSheet, TvSheet, type GameSheet } from '@/components/game/game-sheets'
 import { Sheet } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
+import { Wordmark } from '@/components/ui/wordmark'
 import { useGame } from '@/context/game-context'
 import { useSwipe } from '@/hooks/use-swipe'
 import { useThemeColor } from '@/hooks/use-theme-color'
@@ -76,7 +77,7 @@ function CardLayer({
             {index + 1} av {total}
           </span>
           <span className="ml-auto hidden items-baseline gap-1.5 text-on opacity-70 landscape:flex [@media(max-height:420px)]:landscape:hidden" aria-hidden>
-            <span className="font-display text-[19px] font-black tracking-[-0.04em]">Klink</span>
+            <Wordmark className="text-[19px]" />
             <span className="text-[11px] font-bold">klinkn.no</span>
           </span>
         </div>

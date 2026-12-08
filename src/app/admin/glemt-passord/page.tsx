@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { Wordmark } from '@/components/ui/wordmark'
 import { createClient } from '@/lib/supabase/client'
 
 export default function GlemtPassordPage() {
@@ -32,8 +33,9 @@ export default function GlemtPassordPage() {
     <div className="min-h-dvh bg-forest flex items-center justify-center p-6">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="font-display font-black text-5xl text-lime leading-none mb-2">
-            Klink
+          <h1 className="text-5xl text-lime leading-none mb-3">
+            <span className="sr-only">Klink</span>
+            <Wordmark />
           </h1>
           <p className="text-white/50 text-sm font-medium">Glemt passord</p>
         </div>

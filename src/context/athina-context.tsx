@@ -44,7 +44,7 @@ export function AthinaProvider({ children }: { children: ReactNode }) {
         const sizes = link.getAttribute('sizes') ?? ''
         if (sizes.includes('192')) return { href: '/icon-192-athina', type: 'image/png' }
         if (sizes.includes('512')) return { href: '/icon-512-athina', type: 'image/png' }
-        return { href: '/favicon-athina.svg', type: 'image/svg+xml' }
+        return { href: '/icon-athina', type: 'image/png' }
       }
       return null
     }

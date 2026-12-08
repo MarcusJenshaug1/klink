@@ -7,6 +7,7 @@ import { Menu, X, LogOut, KeyRound, Play } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useAdminRole } from '@/hooks/use-admin-role'
 import { cn } from '@/lib/utils'
+import { Wordmark } from '@/components/ui/wordmark'
 
 export function AdminNav() {
   const pathname = usePathname()
@@ -42,8 +43,8 @@ export function AdminNav() {
       <div className="max-w-6xl mx-auto flex items-center justify-between">
 
         {/* Logo */}
-        <Link href="/admin" className="font-display font-black text-xl text-lime leading-none shrink-0">
-          Klink
+        <Link href="/admin" aria-label="Klink admin" className="text-2xl text-lime leading-none shrink-0">
+          <Wordmark className="block" />
         </Link>
 
         {/* Desktop links */}

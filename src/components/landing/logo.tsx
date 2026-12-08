@@ -1,24 +1,20 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAthina } from '@/context/athina-context'
 import { useAdminRole } from '@/hooks/use-admin-role'
+import { Wordmark } from '@/components/ui/wordmark'
 import { cn } from '@/lib/utils'
 
 const LONG_PRESS_MS = 1500
 
 export function Logo({ className, size = 'lg' }: { className?: string; size?: 'sm' | 'lg' }) {
-  const [mounted, setMounted] = useState(false)
   const { tap, toast } = useAthina()
   const { rolle } = useAdminRole()
   const router = useRouter()
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const firedRef = useRef(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   const onPointerDown = () => {
     firedRef.current = false
@@ -60,26 +56,12 @@ export function Logo({ className, size = 'lg' }: { className?: string; size?: 's
       >
         <h1
           className={cn(
-            'font-display font-black leading-[0.88] tracking-[-0.04em] text-fg',
+            'leading-none text-fg',
             size === 'lg' ? 'text-[clamp(5rem,26vw,7.5rem)] max-lg:landscape:text-[clamp(4rem,10vw,6.5rem)] lg:text-[clamp(7rem,11vw,10rem)]' : 'text-[40px]'
           )}
         >
-          Kl
-          <span className="relative inline-block">
-            {'ı'}
-            <span
-              className="absolute rounded-full bg-current"
-              style={{
-                width: '0.135em',
-                height: '0.135em',
-                top: '0.08em',
-                left: '50%',
-                animation: mounted ? 'dot-drop 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.25s both' : 'none',
-                opacity: mounted ? undefined : 0,
-              }}
-            />
-          </span>
-          nk
+          <span className="sr-only">Klink</span>
+          <Wordmark animateDot className="block" />
         </h1>
       </button>
 
