@@ -5,8 +5,8 @@
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#FF1493",
-  "theme_color": "#FF1493",
+  "background_color": "#C2185B",
+  "theme_color": "#C2185B",
   "categories": ["games", "entertainment"],
   "lang": "nb",
   "icons": [
@@ -14,13 +14,19 @@
       "src": "/icon-192-athina",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icon-512-athina",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-athina",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { Wordmark } from '@/components/ui/wordmark'
 import { markerPassordSatt } from '@/app/admin/brukere/actions'
 
 export default function SettPassordPage() {
@@ -65,7 +66,8 @@ export default function SettPassordPage() {
       {/* Logo */}
       <div className="mb-10 text-center">
         <div className="inline-block bg-lime rounded-2xl px-7 py-3 mb-4">
-          <span className="font-display font-black text-4xl text-forest leading-none">Klink</span>
+          <span className="sr-only">Klink</span>
+          <Wordmark className="block text-4xl text-forest" />
         </div>
         <p className="text-white/40 text-sm font-medium">Admin</p>
       </div>

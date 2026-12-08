@@ -3,6 +3,8 @@ import { Resend } from 'resend'
 export const resend = new Resend(process.env.RESEND_API_KEY)
 
 const FROM = process.env.RESEND_FROM ?? 'Klink <onboarding@resend.dev>'
+// E-postklienter viser ikke SVG, så logoen hentes som PNG fra ikonruten.
+const LOGO_URL = 'https://www.klinkn.no/icon-192'
 
 export async function sendAdminInvite({
   to,
@@ -36,9 +38,7 @@ export async function sendAdminInvite({
           <!-- Logo / header -->
           <tr>
             <td align="center" style="padding-bottom:36px;">
-              <div style="display:inline-block;background:#A8E63D;border-radius:22px;padding:14px 38px;">
-                <span style="font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:900;font-size:44px;color:#1A3A1A;letter-spacing:-1px;line-height:1;">Klink</span>
-              </div>
+              <img src="${LOGO_URL}" width="72" height="72" alt="Klink" style="display:block;border:0;width:72px;height:72px;" />
             </td>
           </tr>
 
