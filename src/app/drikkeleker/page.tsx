@@ -86,7 +86,7 @@ export default function DrikkelekerPage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
           Drikkeleker
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -101,28 +101,28 @@ export default function DrikkelekerPage() {
           Start spillet gratis →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Våre drikkeleker</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Våre drikkeleker</h2>
         <ul className="space-y-4 mb-12">
           {games.map((g) => (
             <li key={g.slug} className="bg-white/60 backdrop-blur-sm rounded-2xl p-5">
-              <h3 className="font-display text-xl font-black mb-1">{g.name}</h3>
+              <h3 className="tracking-[-0.03em] text-xl font-black mb-1">{g.name}</h3>
               <p className="opacity-80">{g.desc}</p>
             </li>
           ))}
         </ul>
 
-        <h2 className="font-display text-3xl font-black mb-4">Drøye drikkeleker</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Drøye drikkeleker</h2>
         <p className="mb-4">
-          Leter du etter drøye drikkeleker? Klink har en egen drøy-modus med frekke
+          Leter du etter drøye drikkeleker? Klink har egne drøye pakker med frekke
           festspørsmål og utfordringer. Passer best til voksne vorspiel der alle er
           komfortable med hardere innhold.
         </p>
         <p className="mb-12">
-          Alle drikkelekene kan spilles både som milde og drøye varianter – du velger
-          selv nivået før spillet starter.
+          Du velger selv hvilke pakker dere spiller, fra rolige til drøye, før spillet
+          starter.
         </p>
 
-        <h2 className="font-display text-3xl font-black mb-4">Hvorfor Klink?</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Hvorfor Klink?</h2>
         <ul className="list-disc pl-6 space-y-2 mb-12">
           <li>Gratis – ingen betaling, ingen reklame i spillet</li>
           <li>Ingen nedlasting – fungerer rett i nettleseren på mobilen</li>
@@ -131,7 +131,7 @@ export default function DrikkelekerPage() {
           <li>Fra 2 spillere og oppover</li>
         </ul>
 
-        <h2 className="font-display text-3xl font-black mb-4">Ofte stilte spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Ofte stilte spørsmål</h2>
         <dl className="space-y-5 mb-12">
           <div>
             <dt className="font-bold">Hva er de beste drikkelekene til vorspiel?</dt>

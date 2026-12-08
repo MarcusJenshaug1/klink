@@ -74,7 +74,7 @@ const buckets = [
     id: '5-6-personer',
     best: ['Pekeleken', 'Snusboksen', 'Jeg har aldri', 'Klink drøy'],
     note: 'Klassisk vorspiel-størrelse. Her skinner Pekeleken – jo flere meninger, jo mer uforutsigbare peke-runder.',
-    tip: 'Prøv drøy modus når alle kjenner hverandre godt.',
+    tip: 'Prøv de drøye pakkene når alle kjenner hverandre godt.',
   },
   {
     count: '7+ personer',
@@ -96,7 +96,7 @@ export default function AntallSpillerePage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
           Drikkeleker 2 personer
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -111,7 +111,7 @@ export default function AntallSpillerePage() {
           Start spillet gratis →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Velg etter antall spillere</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Velg etter antall spillere</h2>
         <ul className="flex flex-wrap gap-2 mb-10">
           {buckets.map((b) => (
             <li key={b.id}>
@@ -127,7 +127,7 @@ export default function AntallSpillerePage() {
 
         {buckets.map((b) => (
           <section key={b.id} id={b.id} className="mb-10 scroll-mt-8">
-            <h2 className="font-display text-3xl font-black mb-2">Drikkeleker {b.count}</h2>
+            <h2 className="tracking-[-0.03em] text-3xl font-black mb-2">Drikkeleker {b.count}</h2>
             <p className="mb-3">{b.note}</p>
             <p className="mb-3">
               <strong>Best for {b.count}:</strong> {b.best.join(', ')}.
@@ -136,7 +136,7 @@ export default function AntallSpillerePage() {
           </section>
         ))}
 
-        <h2 className="font-display text-3xl font-black mb-4">Drikkelek for to – litt ekstra</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Drikkelek for to – litt ekstra</h2>
         <p className="mb-4">
           Er dere bare to? Glem ikke at Klink også kan brukes som oppvarmingsspill før
           andre kommer, eller som en måte å bli bedre kjent. Jeg har aldri-spørsmål
@@ -144,18 +144,18 @@ export default function AntallSpillerePage() {
           og dere får ærlige svar.
         </p>
         <p className="mb-10">
-          Tips: Velg drøy modus hvis dere er komfortable, eller mild modus om det er
+          Tips: Velg de drøye pakkene hvis dere er komfortable, eller de rolige pakkene om det er
           første gang dere spiller sammen.
         </p>
 
-        <h2 className="font-display text-3xl font-black mb-4">Drikkeleker for mange (vorspiel)</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Drikkeleker for mange (vorspiel)</h2>
         <p className="mb-10">
           Med 6+ spillere blir Pekeleken og Snusboksen klassisk vorspiel-moro. Jo flere
           som peker, jo mer uforutsigbart – og alle får drikke en runde de ikke så komme.
           Klink har ingen øvre grense på antall spillere.
         </p>
 
-        <h2 className="font-display text-3xl font-black mb-4">Ofte stilte spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Ofte stilte spørsmål</h2>
         <dl className="space-y-5 mb-12">
           <div>
             <dt className="font-bold">Finnes det drikkeleker for kun 2 personer?</dt>

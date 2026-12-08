@@ -25,8 +25,9 @@ export function AthinaProvider({ children }: { children: ReactNode }) {
   // Keep html background + theme-color in sync with Athina mode
   useEffect(() => {
     const LIME = '#A8E63D'
-    const ATHINA = '#FF69B4'
+    const ATHINA = '#C2185B'
     document.documentElement.style.backgroundColor = isActive ? ATHINA : LIME
+    document.documentElement.dataset.athina = isActive ? 'true' : 'false'
     const meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
     if (meta) meta.setAttribute('content', isActive ? ATHINA : LIME)
   }, [isActive])
@@ -96,7 +97,7 @@ export function AthinaProvider({ children }: { children: ReactNode }) {
       isActiveRef.current = newVal
       localStorage.setItem('athina', newVal ? '1' : '0')
       setIsActive(newVal)
-      showToast(newVal ? '✨ Athina modus aktivert! ✨' : 'Athina modus deaktivert')
+      showToast(newVal ? 'Athina-modus er på' : 'Athina-modus er av')
     }
   }, [showToast])
 
@@ -104,17 +105,7 @@ export function AthinaProvider({ children }: { children: ReactNode }) {
     <AthinaContext.Provider value={{ isActive, tap, toast }}>
       {/* Fixed leopard background — rendered first so all page content sits on top */}
       {isActive && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundImage: "url('/leopard-bg.jpg')",
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        >
-          <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(233, 30, 140, 0.38)' }} />
-        </div>
+        <div aria-hidden className="athina-leopard fixed inset-0 -z-10" />
       )}
       {children}
     </AthinaContext.Provider>

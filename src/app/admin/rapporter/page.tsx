@@ -16,7 +16,6 @@ interface ReportRow {
   kort: {
     innhold: string
     tittel: string | null
-    droyhet: string | null
     aktiv: boolean | null
     spillpakke_id: string
     spillpakker: { navn: string; farge: string } | null
@@ -48,7 +47,7 @@ export default function RapporterPage() {
     const supabase = createClient()
     const { data, error: err } = await supabase
       .from('kort_rapporter')
-      .select('id, kort_id, grunn, kommentar, created_at, kort:kort_id (innhold, tittel, droyhet, aktiv, spillpakke_id, spillpakker:spillpakke_id (navn, farge))')
+      .select('id, kort_id, grunn, kommentar, created_at, kort:kort_id (innhold, tittel, aktiv, spillpakke_id, spillpakker:spillpakke_id (navn, farge))')
       .order('created_at', { ascending: false })
 
     if (err) setError(err.message)
@@ -152,11 +151,6 @@ export default function RapporterPage() {
                       >
                         <Package className="w-3 h-3" />
                         {r.kort.spillpakker.navn}
-                      </span>
-                    )}
-                    {r.kort.droyhet && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-forest/8 text-forest/70 uppercase">
-                        {r.kort.droyhet}
                       </span>
                     )}
                     {r.kort.aktiv === false && (

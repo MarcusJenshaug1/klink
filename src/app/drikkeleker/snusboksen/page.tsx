@@ -49,7 +49,7 @@ export default function SnusboksenPage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
           Snusboksen
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -64,7 +64,7 @@ export default function SnusboksenPage() {
           Spill Snusboksen →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Regler</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Regler</h2>
         <ol className="list-decimal pl-6 space-y-2 mb-10">
           <li>Minimum 3 spillere</li>
           <li>Les spørsmålet høyt – &quot;Hvem ...?&quot;</li>
@@ -73,14 +73,14 @@ export default function SnusboksenPage() {
           <li>Neste kort – høy fart hele veien</li>
         </ol>
 
-        <h2 className="font-display text-3xl font-black mb-4">Snusboksen vs Pekeleken</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Snusboksen vs Pekeleken</h2>
         <p className="mb-10">
           Samme grunnregel, men Snusboksen er raskere og har kortere, frekkere spørsmål.
           Pekeleken har mer utbroderte &quot;Hvem er mest sannsynlig til å ...&quot;-spørsmål.
           Kombiner gjerne begge på samme kveld.
         </p>
 
-        <h2 className="font-display text-3xl font-black mb-4">Passer for</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Passer for</h2>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li>Vorspiel med venner som kjenner hverandre godt</li>
           <li>Når energien er høy og dere vil ha rask action</li>

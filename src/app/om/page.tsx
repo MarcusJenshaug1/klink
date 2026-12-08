@@ -19,7 +19,7 @@ export default function OmPage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl font-black tracking-tight mb-4">Om Klink</h1>
+        <h1 className="tracking-[-0.03em] text-5xl font-black tracking-tight mb-4">Om Klink</h1>
         <p className="text-lg mb-6 opacity-80">
           Klink er et norsk digitalt drikkespill laget for vorspiel, fest og forspill.
           Gratis, uten nedlasting, rett i nettleseren.
@@ -38,7 +38,7 @@ export default function OmPage() {
           forsamlinger og drøye varianter for de som tåler mer.
         </p>
 
-        <h2 className="font-display text-2xl font-black mb-2 mt-10">Hva kan du spille?</h2>
+        <h2 className="tracking-[-0.03em] text-2xl font-black mb-2 mt-10">Hva kan du spille?</h2>
         <ul className="list-disc pl-6 space-y-1 mb-8">
           <li>Jeg har aldri</li>
           <li>Pekeleken</li>
@@ -46,7 +46,7 @@ export default function OmPage() {
           <li>Klink-pakker med festspørsmål og utfordringer</li>
         </ul>
 
-        <h2 className="font-display text-2xl font-black mb-2">Kontakt</h2>
+        <h2 className="tracking-[-0.03em] text-2xl font-black mb-2">Kontakt</h2>
         <p className="mb-8">
           Har du forslag til nye drikkeleker eller spørsmål? Send oss gjerne en melding.
         </p>

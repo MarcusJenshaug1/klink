@@ -13,20 +13,28 @@ export function useCards() {
     setError(null)
 
     const supabase = createClient()
-    const { data, error: err } = await supabase
-      .from('kort')
-      .select('id, spillpakke_id, type, tittel, innhold, utfordring, timer_sekunder, timer_synlig, timer_auto_start, timer_forsinkelse, aktiv, droyhet, min_spillere, slurker_lett, slurker_medium, slurker_borst, kjonn, vekt, paastander')
-      .in('spillpakke_id', packIds)
-      .eq('aktiv', true)
+    const pageSize = 1000
+    const all: Card[] = []
+    for (let from = 0; ; from += pageSize) {
+      const { data, error: err } = await supabase
+        .from('kort')
+        .select('id, spillpakke_id, type, tittel, innhold, utfordring, timer_sekunder, timer_synlig, timer_auto_start, timer_forsinkelse, aktiv, min_spillere, slurker, kjonn, vekt, paastander')
+        .in('spillpakke_id', packIds)
+        .eq('aktiv', true)
+        .order('id')
+        .range(from, from + pageSize - 1)
 
-    setLoading(false)
-
-    if (err) {
-      setError(err.message)
-      throw err
+      if (err) {
+        setLoading(false)
+        setError(err.message)
+        throw err
+      }
+      all.push(...(data ?? []))
+      if (!data || data.length < pageSize) break
     }
 
-    return data ?? []
+    setLoading(false)
+    return all
   }, [])
 
   const fetchKorttyper = useCallback(async (): Promise<Korttype[]> => {

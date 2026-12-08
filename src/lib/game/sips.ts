@@ -1,14 +1,9 @@
-import type { Intensitet } from '@/types/game'
+import type { Card } from '@/types/game'
 
-const SIP_RANGES: Record<Intensitet, [number, number]> = {
-  lett: [1, 1],
-  medium: [1, 4],
-  borst: [1, 6],
-}
+const DEFAULT_SIPS = 2
 
-export function getSips(intensitet: Intensitet): number {
-  const [min, max] = SIP_RANGES[intensitet]
-  return Math.floor(Math.random() * (max - min + 1)) + min
+export function getCardSips(card: Pick<Card, 'slurker'>): number {
+  return card.slurker ?? DEFAULT_SIPS
 }
 
 export const CHUG_THRESHOLD = 16
@@ -40,19 +35,4 @@ export function replaceSips(text: string, sips: number): string {
       .replace(/\{sips\}/g, 'CHUG!')
   }
   return text.replace(/\{sips\}/g, String(sips))
-}
-
-export const INTENSITET_META: Record<Intensitet, { label: string; beskrivelse: string }> = {
-  lett: {
-    label: 'Pils',
-    beskrivelse: '1 slurk per drikk.',
-  },
-  medium: {
-    label: 'Party',
-    beskrivelse: '1–4 slurker tilfeldig.',
-  },
-  borst: {
-    label: 'Blackout',
-    beskrivelse: '1–6 slurker tilfeldig.',
-  },
 }

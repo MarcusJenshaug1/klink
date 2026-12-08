@@ -1,12 +1,12 @@
 'use client'
 
 import { useMemo, useState, useEffect, useRef, useId } from 'react'
-import { Trash2, Trophy, Timer, Eye, EyeOff, Pencil, Search, X } from 'lucide-react'
+import { Trash2, Trophy, Timer, Eye, EyeOff, Pencil, Search, X, StickyNote } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { getCardTypeMeta } from '@/lib/game/card-types'
 import { CardForm } from './card-form'
 import { useConfirm } from './confirm-modal'
-import type { KortType, Korttype, Droyhet, Kjonn, Vekt } from '@/types/game'
+import type { KortType, Korttype, Kjonn, Vekt } from '@/types/game'
 
 interface CardItem {
   id: string
@@ -17,11 +17,8 @@ interface CardItem {
   timer_sekunder?: number | null
   timer_synlig?: boolean
   aktiv?: boolean
-  droyhet?: Droyhet
   min_spillere?: number
-  slurker_lett?: number | null
-  slurker_medium?: number | null
-  slurker_borst?: number | null
+  slurker?: number | null
   notater?: string | null
   kjonn?: Kjonn
   vekt?: Vekt
@@ -37,24 +34,15 @@ interface CardListProps {
   defaultEditId?: string
 }
 
-type FilterKey = 'alle' | 'aktive' | 'inaktive' | 'mild' | 'normal' | 'droy' | 'timer' | 'utfordring'
+type FilterKey = 'alle' | 'aktive' | 'inaktive' | 'timer' | 'utfordring'
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'alle', label: 'Alle' },
   { key: 'aktive', label: 'Aktive' },
   { key: 'inaktive', label: 'Inaktive' },
-  { key: 'mild', label: 'Mild' },
-  { key: 'normal', label: 'Normal' },
-  { key: 'droy', label: 'Drøy' },
   { key: 'timer', label: 'Med timer' },
   { key: 'utfordring', label: 'Med utfordring' },
 ]
-
-const DROYHET_BADGE: Record<Droyhet, { label: string; cls: string }> = {
-  mild: { label: 'Mild', cls: 'bg-green-50 text-green-700' },
-  normal: { label: 'Normal', cls: 'bg-blue-50 text-blue-700' },
-  droy: { label: 'Drøy', cls: 'bg-red-50 text-red-700' },
-}
 
 export function CardList({ packId, packColor, cards, korttyper = [], onRefresh, defaultEditId }: CardListProps) {
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -85,9 +73,6 @@ export function CardList({ packId, packColor, cards, korttyper = [], onRefresh, 
     return cards.filter((c) => {
       if (filter === 'aktive' && c.aktiv === false) return false
       if (filter === 'inaktive' && c.aktiv !== false) return false
-      if (filter === 'mild' && c.droyhet !== 'mild') return false
-      if (filter === 'normal' && (c.droyhet ?? 'normal') !== 'normal') return false
-      if (filter === 'droy' && c.droyhet !== 'droy') return false
       if (filter === 'timer' && c.timer_sekunder == null) return false
       if (filter === 'utfordring' && !c.utfordring) return false
       if (q) {
@@ -106,9 +91,6 @@ export function CardList({ packId, packColor, cards, korttyper = [], onRefresh, 
     alle: cards.length,
     aktive: cards.filter((c) => c.aktiv !== false).length,
     inaktive: cards.filter((c) => c.aktiv === false).length,
-    mild: cards.filter((c) => c.droyhet === 'mild').length,
-    normal: cards.filter((c) => (c.droyhet ?? 'normal') === 'normal').length,
-    droy: cards.filter((c) => c.droyhet === 'droy').length,
     timer: cards.filter((c) => c.timer_sekunder != null).length,
     utfordring: cards.filter((c) => !!c.utfordring).length,
   }), [cards])
@@ -198,21 +180,6 @@ export function CardList({ packId, packColor, cards, korttyper = [], onRefresh, 
     onRefresh()
   }
 
-  const bulkDroyhet = async (droyhet: Droyhet) => {
-    setBusy(true)
-    setNotice(null)
-    const supabase = createClient()
-    const { error } = await supabase.from('kort').update({ droyhet }).in('id', [...selected])
-    if (error) {
-      setNotice({ type: 'err', text: error.message })
-      setBusy(false)
-      return
-    }
-    clearSelection()
-    setBusy(false)
-    setNotice({ type: 'ok', text: 'Drøyhet oppdatert.' })
-    onRefresh()
-  }
 
   const bulkMinSpillere = async (n: number) => {
     setBusy(true)
@@ -297,16 +264,6 @@ export function CardList({ packId, packColor, cards, korttyper = [], onRefresh, 
             Deaktiver
           </button>
           <div className="h-4 w-px bg-white/30" />
-          <button onClick={() => bulkDroyhet('mild')} disabled={busy} className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-50">
-            → Mild
-          </button>
-          <button onClick={() => bulkDroyhet('normal')} disabled={busy} className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-50">
-            → Normal
-          </button>
-          <button onClick={() => bulkDroyhet('droy')} disabled={busy} className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-50">
-            → Drøy
-          </button>
-          <div className="h-4 w-px bg-white/30" />
           <span className="text-xs text-white/60 font-bold">Min. spillere:</span>
           {[2, 3, 4, 5].map((n) => (
             <button
@@ -387,11 +344,6 @@ export function CardList({ packId, packColor, cards, korttyper = [], onRefresh, 
                           </span>
                         )
                       })()}
-                      {card.droyhet && card.droyhet !== 'normal' && (
-                        <span className={`inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full ${DROYHET_BADGE[card.droyhet].cls}`}>
-                          {DROYHET_BADGE[card.droyhet].label}
-                        </span>
-                      )}
                       {isInactive && (
                         <span className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-forest/15 text-forest/70">
                           Inaktiv
@@ -435,14 +387,15 @@ export function CardList({ packId, packColor, cards, korttyper = [], onRefresh, 
                             {card.timer_sekunder}s {card.timer_synlig ? '(synlig)' : '(skjult)'}
                           </span>
                         )}
-                        {(card.slurker_lett != null || card.slurker_medium != null || card.slurker_borst != null) && (
+                        {card.slurker != null && card.slurker !== 2 && (
                           <span className="inline-flex items-center text-xs text-sky-700 bg-sky-50 rounded-lg px-2 py-1 font-medium">
-                            Fast slurker: L{card.slurker_lett ?? '—'} / M{card.slurker_medium ?? '—'} / B{card.slurker_borst ?? '—'}
+                            {card.slurker} slurker
                           </span>
                         )}
                         {card.notater && (
-                          <span className="inline-flex items-center text-xs text-forest/60 bg-cream rounded-lg px-2 py-1 italic">
-                            📝 {card.notater}
+                          <span className="inline-flex items-center gap-1 text-xs text-forest/60 bg-cream rounded-lg px-2 py-1 italic">
+                            <StickyNote className="w-3 h-3 not-italic" />
+                            {card.notater}
                           </span>
                         )}
                       </div>

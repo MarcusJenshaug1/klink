@@ -40,7 +40,7 @@ const faqLd = {
       name: 'Finnes det drøye Jeg har aldri-spørsmål?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Ja. Klink har en egen drøy-modus med frekkere Jeg har aldri-spørsmål for voksne vorspiel.',
+        text: 'Ja. Klink har egne drøye pakker med frekkere spørsmål for voksne vorspiel.',
       },
     },
   ],
@@ -57,7 +57,7 @@ export default function JegHarAldriPage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
           Jeg har aldri
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -72,7 +72,7 @@ export default function JegHarAldriPage() {
           Spill Jeg har aldri →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Slik spilles det</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Slik spilles det</h2>
         <ol className="list-decimal pl-6 space-y-2 mb-10">
           <li>Samle 2 eller flere spillere rundt bordet</li>
           <li>Åpne Klink og legg til spillernavn</li>
@@ -81,7 +81,7 @@ export default function JegHarAldriPage() {
           <li>Send skjermen videre for neste utsagn</li>
         </ol>
 
-        <h2 className="font-display text-3xl font-black mb-4">Eksempelspørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Eksempelspørsmål</h2>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li>Jeg har aldri sendt en melding til feil person</li>
           <li>Jeg har aldri kysset noen på første date</li>
@@ -93,14 +93,14 @@ export default function JegHarAldriPage() {
           drøyeste variantene.
         </p>
 
-        <h2 className="font-display text-3xl font-black mb-4">Jeg har aldri drøy</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Jeg har aldri drøy</h2>
         <p className="mb-10">
-          Leter du etter drøye Jeg har aldri-spørsmål? Velg drøy modus i spillet for
+          Leter du etter drøye Jeg har aldri-spørsmål? Velg en av de drøye pakkene i spillet for
           frekkere utsagn. Passer best for voksne vorspiel der alle er komfortable med
           hardere innhold.
         </p>
 
-        <h2 className="font-display text-3xl font-black mb-4">Hvorfor spille i Klink?</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Hvorfor spille i Klink?</h2>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li>Gratis – ingen reklame midt i spillet</li>
           <li>Fungerer uten nedlasting, rett i nettleseren</li>
@@ -108,7 +108,7 @@ export default function JegHarAldriPage() {
           <li>Nye spørsmål hele tiden</li>
         </ul>
 
-        <h2 className="font-display text-3xl font-black mb-4">Ofte stilte spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Ofte stilte spørsmål</h2>
         <dl className="space-y-5 mb-12">
           <div>
             <dt className="font-bold">Hvordan spiller man Jeg har aldri?</dt>
@@ -123,7 +123,7 @@ export default function JegHarAldriPage() {
           </div>
           <div>
             <dt className="font-bold">Finnes det drøye Jeg har aldri-spørsmål?</dt>
-            <dd className="opacity-80 mt-1">Ja, velg drøy modus i spillet.</dd>
+            <dd className="opacity-80 mt-1">Ja, velg en av de drøye pakkene i spillet.</dd>
           </div>
         </dl>
 

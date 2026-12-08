@@ -1,9 +1,10 @@
 'use client'
 
-import { useId, useState, useEffect } from 'react'
-import { X, Download } from 'lucide-react'
-import { useAthina } from '@/context/athina-context'
-import { useDialogA11y } from '@/hooks/use-dialog-a11y'
+import { useState, useEffect } from 'react'
+import { Download } from 'lucide-react'
+import { IconButton } from '@/components/ui/icon-button'
+import { Sheet } from '@/components/ui/sheet'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 interface BeforeInstallPromptEvent extends Event {
@@ -271,106 +272,56 @@ function getIosVersion(): number | null {
 
 // ─── iOS Guide Modal ──────────────────────────────────────────────────────────
 
-function IosGuideModal({ onClose }: { onClose: () => void }) {
-  const { isActive: athina } = useAthina()
+function IosGuide({ open, onClose, onDismiss }: { open: boolean; onClose: () => void; onDismiss: () => void }) {
   const [isIOS26, setIsIOS26] = useState<boolean>(() => {
     const ver = getIosVersion()
     return ver === null ? true : ver >= 26
   })
-  const titleId = useId()
-  const dialogRef = useDialogA11y(true, onClose)
-
   const steps = isIOS26 ? IOS26_STEPS : IOS_LEGACY_STEPS
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm animate-fade-in" onClick={onClose}>
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        className={cn(
-          'relative w-full max-w-lg rounded-t-3xl pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl animate-slide-up',
-          athina ? 'bg-[#FF69B4]' : 'bg-white'
-        )}
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Handle */}
-        <div className={cn('w-10 h-1 rounded-full mx-auto mt-3 mb-5', athina ? 'bg-white/25' : 'bg-black/10')} />
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 mb-4">
-          <div>
-            <h2 id={titleId} className={cn('font-display text-2xl font-black', athina ? 'text-white' : 'text-forest')}>Installer Klink</h2>
-            <p className={cn('text-sm mt-0.5', athina ? 'text-white/70' : 'text-forest/50')}>Legg til på hjemskjermen i Safari</p>
-          </div>
+    <Sheet open={open} onClose={onClose} title="Installer Klink" aside="Safari">
+      <div className="mb-4 flex gap-0.5 rounded-[14px] bg-tint p-[3px]">
+        {[true, false].map((v) => (
           <button
-            onClick={onClose}
-            aria-label="Lukk"
+            key={String(v)}
+            type="button"
+            onClick={() => setIsIOS26(v)}
+            aria-pressed={isIOS26 === v}
             className={cn(
-              'w-11 h-11 rounded-full flex items-center justify-center transition-colors',
-              athina ? 'bg-white/15 text-white/70 hover:bg-white/25' : 'bg-black/8 text-forest/60 hover:bg-black/12'
+              'flex-1 rounded-[11px] py-2 text-[13.5px] font-bold',
+              isIOS26 === v ? 'bg-btn font-extrabold text-btn-fg' : 'text-fg'
             )}
           >
-            <X className="w-4 h-4" />
+            {v ? 'iOS 26 og nyere' : 'Eldre iOS'}
           </button>
-        </div>
-
-        {/* iOS version toggle */}
-        <div className={cn('mx-6 mb-5 flex gap-0.5 rounded-xl p-1', athina ? 'bg-white/10' : 'bg-black/6')}>
-          <button
-            onClick={() => setIsIOS26(true)}
-            className={cn('flex-1 text-xs font-black py-1.5 rounded-lg transition-all',
-              isIOS26 ? athina ? 'bg-white text-[#FF1493] shadow-sm' : 'bg-white text-forest shadow-sm' : athina ? 'text-white/55 hover:text-white' : 'text-forest/45 hover:text-forest/70'
-            )}
-          >
-            iOS 26+
-          </button>
-          <button
-            onClick={() => setIsIOS26(false)}
-            className={cn('flex-1 text-xs font-black py-1.5 rounded-lg transition-all',
-              !isIOS26 ? athina ? 'bg-white text-[#FF1493] shadow-sm' : 'bg-white text-forest shadow-sm' : athina ? 'text-white/55 hover:text-white' : 'text-forest/45 hover:text-forest/70'
-            )}
-          >
-            Eldre iOS
-          </button>
-        </div>
-
-        {/* Steps */}
-        <div className="px-6 flex flex-col gap-5">
-          {steps.map((step) => (
-            <div key={step.number} className="flex gap-4 items-start">
-              {/* Step number */}
-              <div className={cn('shrink-0 w-7 h-7 rounded-full flex items-center justify-center', athina ? 'bg-white/30' : 'bg-forest')}>
-                <span className={cn('text-xs font-black', athina ? 'text-white' : 'text-lime')}>{step.number}</span>
-              </div>
-              {/* Content */}
-              <div className="flex-1 min-w-0">
-                <p className={cn('font-bold text-sm', athina ? 'text-white' : 'text-forest')}>{step.title}</p>
-                <p className={cn('text-xs mt-0.5 leading-relaxed', athina ? 'text-white/70' : 'text-forest/55')}>{step.description}</p>
-                {/* Illustration */}
-                <div className="mt-2.5 flex justify-center bg-[#F2F2F7] rounded-2xl p-3 overflow-hidden">
-                  {step.illustration}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Footer note */}
-        <p className={cn('text-center text-[11px] mt-5 px-6', athina ? 'text-white/50' : 'text-forest/35')}>
-          Krever Safari på iPhone/iPad
-        </p>
+        ))}
       </div>
-    </div>
+      <ol className="flex flex-col gap-5">
+        {steps.map((step) => (
+          <li key={step.number} className="flex items-start gap-3.5">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-btn text-xs font-extrabold text-btn-fg">
+              {step.number}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-extrabold">{step.title}</p>
+              <p className="mt-0.5 text-sm font-medium leading-snug">{step.description}</p>
+              <div className="mt-2.5 flex justify-center overflow-hidden rounded-2xl bg-[#F2F2F7] p-3">{step.illustration}</div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-5 flex shrink-0 gap-2">
+        <Button variant="ghost" size="md" className="flex-1" onClick={onDismiss}>Ikke vis igjen</Button>
+        <Button size="md" className="flex-1" onClick={onClose}>Ferdig</Button>
+      </div>
+    </Sheet>
   )
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export function InstallCta() {
-  const { isActive: athina } = useAthina()
   const [platform, setPlatform] = useState<'ios' | 'android' | null>(null)
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [showGuide, setShowGuide] = useState(false)
@@ -424,30 +375,10 @@ export function InstallCta() {
 
   return (
     <>
-      {/* CTA pill */}
-      <div className="flex items-center gap-2">
-        <button
-          onClick={platform === 'ios' ? () => setShowGuide(true) : handleAndroidInstall}
-          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full active:scale-95 transition-all ${
-            athina ? 'bg-white/25 hover:bg-white/35' : 'bg-forest/12 hover:bg-forest/20'
-          }`}
-        >
-          <Download className={`w-3.5 h-3.5 ${athina ? 'text-white' : 'text-forest/70'}`} />
-          <span className={`text-xs font-bold ${athina ? 'text-white' : 'text-forest/70'}`}>Installer appen</span>
-        </button>
-        <button
-          onClick={handleDismiss}
-          aria-label="Ikke vis igjen"
-          className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
-            athina ? 'hover:bg-white/20' : 'hover:bg-forest/10'
-          }`}
-        >
-          <X className={`w-3 h-3 ${athina ? 'text-white/70' : 'text-forest/40'}`} />
-        </button>
-      </div>
-
-      {/* iOS Guide Modal */}
-      {showGuide && <IosGuideModal onClose={() => setShowGuide(false)} />}
+      <IconButton label="Installer appen" onClick={platform === 'ios' ? () => setShowGuide(true) : handleAndroidInstall}>
+        <Download />
+      </IconButton>
+      <IosGuide open={showGuide} onClose={() => setShowGuide(false)} onDismiss={handleDismiss} />
     </>
   )
 }

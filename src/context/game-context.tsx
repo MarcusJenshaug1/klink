@@ -5,18 +5,14 @@ import {
   useContext,
   useReducer,
   useEffect,
+  useState,
   type ReactNode,
 } from 'react'
-import type { Card, Pack, GamePhase, GameState, Intensitet, Droyhet, Korttype } from '@/types/game'
+import type { Card, Pack, GamePhase, GameState, Korttype } from '@/types/game'
 import { shuffle } from '@/lib/game/shuffle'
 import { shuffled } from '@/lib/game/interpolate'
 
-function generateCastCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  return Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
-}
 import { VEKT_MULTIPLIER } from '@/lib/game/vekt'
-import { getDroyhetCopies } from '@/lib/game/droyhet'
 
 type GameAction =
   | { type: 'SET_PLAYERS'; players: string[] }
@@ -28,8 +24,6 @@ type GameAction =
   | { type: 'PREV_CARD' }
   | { type: 'RESHUFFLE' }
   | { type: 'SET_PHASE'; phase: GamePhase }
-  | { type: 'SET_INTENSITET'; intensitet: Intensitet }
-  | { type: 'SET_DROYHET'; droyhet: Droyhet }
   | { type: 'SET_KORTTYPER'; korttyper: Korttype[] }
   | { type: 'SET_CUSTOM_CARDS'; cards: Card[] }
   | { type: 'RESET' }
@@ -42,24 +36,15 @@ const initialState: GameState = {
   deck: [],
   currentCardIndex: 0,
   phase: 'landing',
-  intensitet: 'medium',
-  droyhet: 'normal',
-  castCode: generateCastCode(),
   korttyper: [],
   customCards: [],
   deckPlayerSeeds: [],
 }
 
-/**
- * Bygg vektet deck: for hvert kort: copies = VEKT_MULTIPLIER[vekt] * DROYHET_BLEND[valgt][kortDroyhet].
- * Hopp over når copies = 0. Shuffle + dedup-streak så samme ID ikke kommer rett etter hverandre.
- */
-function buildWeightedDeck(cards: Card[], selectedDroyhet: Droyhet): Card[] {
+function buildWeightedDeck(cards: Card[]): Card[] {
   const replicated: Card[] = []
   for (const c of cards) {
-    const vektMult = VEKT_MULTIPLIER[c.vekt ?? 'vanlig']
-    const droyhetMult = getDroyhetCopies(selectedDroyhet, c.droyhet ?? 'normal')
-    const copies = vektMult * droyhetMult
+    const copies = VEKT_MULTIPLIER[c.vekt ?? 'vanlig']
     for (let i = 0; i < copies; i++) replicated.push(c)
   }
   const shuffled = shuffle(replicated)
@@ -76,25 +61,35 @@ function buildWeightedDeck(cards: Card[], selectedDroyhet: Droyhet): Card[] {
   return shuffled
 }
 
+/** Nye spillerlister må slå ut på kortene som gjenstår, så de får ny rekkefølge fra nåværende kort. */
+function withPlayers(state: GameState, players: string[], keepCurrent = false): GameState {
+  if (state.deck.length === 0) return { ...state, players }
+  const keepUntil = keepCurrent ? state.currentCardIndex + 1 : state.currentCardIndex
+  const deckPlayerSeeds = state.deck.map((_, i) =>
+    i < keepUntil ? state.deckPlayerSeeds?.[i] ?? shuffled(players) : shuffled(players)
+  )
+  return { ...state, players, deckPlayerSeeds }
+}
+
 function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'SET_PLAYERS':
-      return { ...state, players: action.players }
+      return withPlayers(state, action.players)
 
     case 'ADD_PLAYER':
-      return { ...state, players: [...state.players, action.name] }
+      if (state.players.includes(action.name)) return state
+      return withPlayers(state, [...state.players, action.name], true)
 
     case 'REMOVE_PLAYER':
       return {
-        ...state,
-        players: state.players.filter((_, i) => i !== action.index),
+        ...withPlayers(state, state.players.filter((_, i) => i !== action.index)),
       }
 
     case 'SELECT_PACKS':
       return { ...state, selectedPacks: action.packs }
 
     case 'START_GAME': {
-      const deck = buildWeightedDeck(action.cards, state.droyhet)
+      const deck = buildWeightedDeck(action.cards)
       const players = state.players
       const deckPlayerSeeds = deck.map(() => shuffled(players))
       return {
@@ -104,14 +99,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         deckPlayerSeeds,
         currentCardIndex: 0,
         phase: deck.length === 0 ? 'deck-empty' : 'playing',
-        castCode: state.castCode ?? generateCastCode(),
+        startedAt: Date.now(),
       }
     }
 
     case 'NEXT_CARD': {
       const nextIndex = state.currentCardIndex + 1
       if (nextIndex >= state.deck.length) {
-        return { ...state, currentCardIndex: nextIndex, phase: 'deck-empty' }
+        return { ...state, currentCardIndex: nextIndex, phase: 'deck-empty', endedAt: Date.now() }
       }
       return { ...state, currentCardIndex: nextIndex }
     }
@@ -123,7 +118,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'RESHUFFLE': {
-      const deck = buildWeightedDeck(state.cards, state.droyhet)
+      const deck = buildWeightedDeck(state.cards)
       const deckPlayerSeeds = deck.map(() => shuffled(state.players))
       return {
         ...state,
@@ -131,17 +126,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         deckPlayerSeeds,
         currentCardIndex: 0,
         phase: deck.length === 0 ? 'deck-empty' : 'playing',
+        startedAt: Date.now(),
       }
     }
 
     case 'SET_PHASE':
       return { ...state, phase: action.phase }
-
-    case 'SET_INTENSITET':
-      return { ...state, intensitet: action.intensitet }
-
-    case 'SET_DROYHET':
-      return { ...state, droyhet: action.droyhet }
 
     case 'SET_KORTTYPER':
       return { ...state, korttyper: action.korttyper }
@@ -166,12 +156,14 @@ interface GameContextValue {
   currentCard: Card | null
   currentPack: Pack | null
   progress: { current: number; total: number }
+  /** true når lagret tilstand er lest inn fra localStorage */
+  hydrated: boolean
 }
 
 const GameContext = createContext<GameContextValue | null>(null)
 
 const STATE_KEY = 'klink-game-state'
-const PLAYERS_KEY = 'klink-players'
+const LAST_GANG_KEY = 'klink-players'
 const STATE_TTL_MS = 24 * 60 * 60 * 1000
 
 interface PersistedState {
@@ -193,14 +185,6 @@ function loadInitialState(): GameState {
     }
   } catch { /* ignore */ }
 
-  try {
-    // 2. Fall-back: bare spillerne (langlivet).
-    const players = localStorage.getItem(PLAYERS_KEY)
-    if (players) {
-      return { ...initialState, players: JSON.parse(players) as string[] }
-    }
-  } catch { /* ignore */ }
-
   return initialState
 }
 
@@ -208,12 +192,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // Always start with initialState (same on server and client) to avoid hydration mismatch.
   // Load persisted state client-side after mount.
   const [state, dispatch] = useReducer(gameReducer, initialState)
+  const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
     const loaded = loadInitialState()
     if (loaded !== initialState) {
       dispatch({ type: 'RESTORE_STATE', state: loaded })
     }
+    setHydrated(true)
   }, [])
 
   // Sync full state to localStorage (med tidsstempel) + spillere alene.
@@ -222,10 +208,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const payload: PersistedState = { state, at: Date.now() }
       localStorage.setItem(STATE_KEY, JSON.stringify(payload))
     } catch { /* ignore */ }
-    try {
-      localStorage.setItem(PLAYERS_KEY, JSON.stringify(state.players))
-    } catch { /* ignore */ }
   }, [state])
+
+  // Husk gjengen når et spill starter, så forsiden kan foreslå den neste gang.
+  useEffect(() => {
+    if (state.phase !== 'playing' || state.players.length < 2) return
+    try {
+      localStorage.setItem(LAST_GANG_KEY, JSON.stringify(state.players))
+    } catch { /* ignore */ }
+  }, [state.phase, state.players])
 
   const currentCard =
     state.phase === 'playing' && state.currentCardIndex < state.deck.length
@@ -243,11 +234,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   return (
     <GameContext.Provider
-      value={{ state, dispatch, currentCard, currentPack, progress }}
+      value={{ state, dispatch, currentCard, currentPack, progress, hydrated }}
     >
       {children}
     </GameContext.Provider>
   )
+}
+
+export function readLastGang(): string[] {
+  try {
+    const raw = localStorage.getItem(LAST_GANG_KEY)
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null
+    return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === 'string' && p.trim() !== '') : []
+  } catch {
+    return []
+  }
 }
 
 export function useGame() {

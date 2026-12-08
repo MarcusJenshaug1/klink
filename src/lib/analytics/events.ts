@@ -11,8 +11,6 @@ export type TrackEvent =
   | 'game_started'
   | 'deck_completed'
   | 'pack_toggled'
-  | 'droyhet_changed'
-  | 'intensitet_changed'
   | 'card_flagged'
   | 'share_clicked'
   | 'pack_selection_empty'

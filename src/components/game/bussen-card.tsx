@@ -1,27 +1,21 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { Droplets } from 'lucide-react'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
-import { getSips, formatSips } from '@/lib/game/sips'
-import { useAthina } from '@/context/athina-context'
+import { useState, useEffect, type ReactNode } from 'react'
+import { ArrowDown, ArrowUp, Check, ChevronsLeftRight, ChevronsRightLeft, Club, Diamond, Droplet, Heart, Spade, X } from 'lucide-react'
+import { getCardSips, formatSips } from '@/lib/game/sips'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
-
-interface BussenCardProps {
-  card: Card
-  pack: Pack
-  players: string[]
-  intensitet: Intensitet
-  korttyper: Korttype[]
-  onNext: () => void
-}
+import { CardHint, CardLayout, Eyebrow, PlayerName, SipsPill } from './card-parts'
+import type { GameCardProps } from './game-card'
 
 type Suit = '♠' | '♣' | '♥' | '♦'
 type CardVal = { value: number; suit: Suit }
 
 const RED_SUITS: Suit[] = ['♥', '♦']
 const ALL_SUITS: Suit[] = ['♠', '♣', '♥', '♦']
+
+const SUIT_ICON: Record<Suit, typeof Spade> = { '♠': Spade, '♣': Club, '♥': Heart, '♦': Diamond }
+const SUIT_NAME: Record<Suit, string> = { '♠': 'Spar', '♣': 'Kløver', '♥': 'Hjerter', '♦': 'Ruter' }
 
 function valueLabel(v: number): string {
   if (v === 1) return 'A'
@@ -42,31 +36,56 @@ function dealCards(count: number): CardVal[] {
 
 const STEP_LABELS = ['Rød eller sort?', 'Høyere eller lavere?', 'Innenfor eller utenfor?', 'Hvilken farge?']
 
+/** Ekte spillkort: hvitt med rød eller sort farge, uavhengig av pakkefargen. */
 function PlayingCard({ card: c, faceDown = false, small = false }: { card: CardVal; faceDown?: boolean; small?: boolean }) {
-  const red = isRed(c.suit)
+  const size = small
+    ? 'h-16 w-11 rounded-lg landscape:h-12 landscape:w-8'
+    : 'h-32 w-[5.5rem] rounded-2xl landscape:h-[clamp(4.5rem,24vh,7rem)] landscape:w-[clamp(3.1rem,16.5vh,4.8rem)]'
+
   if (faceDown) {
     return (
-      <div className={cn(
-        'flex items-center justify-center rounded-xl border-2 border-white/20 bg-forest/80 shadow-lg select-none',
-        small ? 'h-16 w-11' : 'h-28 w-20 landscape:h-20 landscape:w-14'
-      )}>
-        <span className="text-2xl opacity-30">🂠</span>
+      <div
+        aria-label="Skjult kort"
+        className={cn('flex shrink-0 items-center justify-center bg-on p-1.5 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.4)] select-none', size)}
+      >
+        <div className="flex size-full items-center justify-center rounded-[inherit] border-2 border-pc/40 text-4xl font-extrabold text-pc landscape:text-3xl">
+          ?
+        </div>
       </div>
     )
   }
+
+  const SuitIcon = SUIT_ICON[c.suit]
   return (
-    <div className={cn(
-      'flex flex-col rounded-xl border-2 border-white/20 bg-white shadow-lg select-none',
-      small ? 'h-16 w-11 p-1' : 'h-28 w-20 p-2 landscape:h-20 landscape:w-14',
-      red ? 'text-red-600' : 'text-slate-900'
-    )}>
-      <span className={cn('font-black leading-none self-start', small ? 'text-sm' : 'text-lg landscape:text-base')}>
+    <div
+      aria-label={`${SUIT_NAME[c.suit]} ${valueLabel(c.value)}`}
+      className={cn(
+        'flex shrink-0 flex-col bg-white shadow-[0_10px_24px_-8px_rgba(0,0,0,0.4)] select-none',
+        size,
+        small ? 'p-1' : 'p-2',
+        isRed(c.suit) ? 'text-red-700' : 'text-neutral-900'
+      )}
+    >
+      <span className={cn('self-start leading-none font-extrabold', small ? 'text-sm landscape:text-xs' : 'text-xl landscape:text-base')}>
         {valueLabel(c.value)}
       </span>
-      <span className={cn('flex-1 flex items-center justify-center', small ? 'text-2xl' : 'text-3xl landscape:text-2xl')}>
-        {c.suit}
+      <span className="flex flex-1 items-center justify-center">
+        <SuitIcon
+          fill="currentColor"
+          strokeWidth={1.5}
+          className={small ? 'size-5 landscape:size-4' : 'size-10 landscape:size-[clamp(1.5rem,9vh,2.5rem)]'}
+        />
       </span>
     </div>
+  )
+}
+
+function Choice({ onClick, icon, children, className }: { onClick: () => void; icon: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <Button variant="on-soft" block onClick={onClick} className={cn('min-h-16 text-lg landscape:min-h-14 landscape:text-base', className)}>
+      {icon}
+      {children}
+    </Button>
   )
 }
 
@@ -75,18 +94,8 @@ function seedPlayerIdx(id: string, len: number): number {
   return Math.abs(h) % len
 }
 
-export function BussenCard({ card, pack, players, intensitet, korttyper, onNext }: BussenCardProps) {
-  const { isActive: athina } = useAthina()
-  const meta = getCardTypeMeta(card.type, korttyper)
-
-  const sips = useMemo(() => {
-    const override =
-      intensitet === 'lett' ? card.slurker_lett
-      : intensitet === 'medium' ? card.slurker_medium
-      : card.slurker_borst
-    if (override != null) return override
-    return getSips(intensitet)
-  }, [card.slurker_borst, card.slurker_lett, card.slurker_medium, intensitet])
+export function BussenCard({ card, players, onNext }: GameCardProps) {
+  const sips = getCardSips(card)
 
   const [draws, setDraws] = useState<CardVal[]>(() => dealCards(4))
 
@@ -133,195 +142,118 @@ export function BussenCard({ card, pack, players, intensitet, korttyper, onNext 
     checkAnswer(suit === currentDraw.suit)
   }
 
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
-  const primaryActionClass = cn(
-    'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-base shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:py-2.5 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
+  const passengerLine = passenger && (
+    <div className="flex flex-col gap-1">
+      <Eyebrow>Passasjer</Eyebrow>
+      <p className="text-[clamp(1.6rem,7vw,2.4rem)] leading-none font-extrabold tracking-[-0.04em] landscape:text-[clamp(1.3rem,7vh,2.2rem)]">
+        <PlayerName name={passenger} />
+      </p>
+    </div>
   )
-  const choiceClass = cn(
-    'flex-1 rounded-2xl py-3.5 text-sm font-black text-white transition-all hover:opacity-90 active:scale-95 landscape:py-2.5',
-    athina ? 'bg-white/20 hover:bg-white/30' : 'bg-white/20 hover:bg-white/30'
+
+  if (done) {
+    return (
+      <CardLayout action={<Button variant="on" block onClick={onNext}>Neste kort</Button>}>
+        <div className="flex gap-2">
+          {draws.map((c, i) => <PlayingCard key={i} card={c} small />)}
+        </div>
+        {wrong === 0 ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-[clamp(2rem,9vw,3rem)] leading-none font-extrabold tracking-[-0.04em] landscape:text-[clamp(1.8rem,10vh,3rem)]">
+              Perfekt runde!
+            </p>
+            <CardHint icon={<Check />}>Ingen slurker å drikke.</CardHint>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 landscape:gap-2">
+            <p className="text-[clamp(1.9rem,8.6vw,3rem)] leading-[1.06] font-extrabold tracking-[-0.025em] landscape:text-[clamp(1.6rem,9vh,2.8rem)]">
+              {passenger ? <PlayerName name={passenger} /> : 'Passasjeren'} drikker
+            </p>
+            <div><SipsPill sips={wrong} /></div>
+          </div>
+        )}
+      </CardLayout>
+    )
+  }
+
+  const answers = !revealed ? (
+    step === 3 ? (
+      <div className="grid grid-cols-2 gap-2">
+        {ALL_SUITS.map(s => {
+          const Icon = SUIT_ICON[s]
+          return <Choice key={s} onClick={() => answerStep3(s)} icon={<Icon fill="currentColor" />} className="flex-col gap-1 py-2 text-base landscape:text-[15px]">{SUIT_NAME[s]}</Choice>
+        })}
+      </div>
+    ) : (
+      <div className="flex gap-2 landscape:flex-col">
+        {step === 0 && (
+          <>
+            <Choice onClick={() => answerStep0('rød')} icon={<Heart fill="currentColor" />}>Rød</Choice>
+            <Choice onClick={() => answerStep0('sort')} icon={<Spade fill="currentColor" />}>Sort</Choice>
+          </>
+        )}
+        {step === 1 && (
+          <>
+            <Choice onClick={() => answerStep1('høyere')} icon={<ArrowUp />}>Høyere</Choice>
+            <Choice onClick={() => answerStep1('lavere')} icon={<ArrowDown />}>Lavere</Choice>
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <Choice onClick={() => answerStep2('innenfor')} icon={<ChevronsRightLeft />}>Innenfor</Choice>
+            <Choice onClick={() => answerStep2('utenfor')} icon={<ChevronsLeftRight />}>Utenfor</Choice>
+          </>
+        )}
+      </div>
+    )
+  ) : (
+    <div className="flex flex-col gap-3" role="status">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="flex items-center gap-2 text-2xl font-extrabold tracking-[-0.03em] [&_svg]:size-6">
+          {lastCorrect ? <><Check strokeWidth={3} /> Riktig!</> : <><X strokeWidth={3} /> Feil!</>}
+        </p>
+        {!lastCorrect && <SipsPill sips={sips} />}
+      </div>
+      {!lastCorrect && wrong > sips && (
+        <p className="text-[15px] font-bold">{formatSips(wrong)} totalt så langt</p>
+      )}
+      <Button variant="on" block onClick={advance}>
+        {step < 3 ? 'Neste runde' : 'Se resultat'}
+      </Button>
+    </div>
   )
 
   return (
-    <div
-      className="absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-10 landscape:pt-10 landscape:pb-14"
-      style={{ backgroundColor: athina ? 'transparent' : pack.farge }}
-    >
-      <div className="flex min-h-0 w-full max-w-sm flex-col items-center gap-3 md:max-w-xl md:gap-5 lg:max-w-2xl xl:max-w-3xl landscape:max-w-4xl landscape:gap-2 lg:landscape:max-w-5xl">
-
-        {/* Badge */}
-        <div className="flex justify-center">
-          <div
-            className={cn(
-              'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-            )}
-            style={athina ? undefined : { backgroundColor: accent }}
-          >
-            <meta.icon className="w-3.5 h-3.5" />
-            <span className="truncate">{card.tittel || meta.label}</span>
+    <CardLayout action={answers}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Eyebrow>Runde {step + 1} av 4</Eyebrow>
+          <div className="flex items-center gap-1.5" aria-hidden>
+            {[0, 1, 2, 3].map(i => (
+              <span
+                key={i}
+                className={cn('h-2 rounded-full transition-all duration-300', i === step ? 'w-6 bg-on' : i < step ? 'w-2 bg-on' : 'w-2 bg-on/25')}
+              />
+            ))}
           </div>
         </div>
-
-        {/* Main card */}
-        <div
-          className={cn(
-            'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-4 overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:p-8 landscape:max-h-[calc(100dvh-5.5rem)] landscape:gap-2 landscape:rounded-2xl landscape:p-3',
-            athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-          )}
-          style={{
-            boxShadow: athina
-              ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-              : '0 24px 45px rgba(0,0,0,0.16)',
-          }}
+        <button
+          type="button"
+          onClick={() => setDone(true)}
+          className="h-9 rounded-full bg-on/15 px-3.5 text-[13px] font-extrabold text-on"
         >
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-28"
-            style={{ background: `linear-gradient(180deg, ${colorWithAlpha(accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }} />
-          {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
-
-          <div className="relative z-10 flex flex-col items-center gap-4 landscape:gap-2">
-
-            {/* Passenger */}
-            {passenger && (
-              <div className="flex flex-col items-center gap-1 landscape:flex-row landscape:gap-2">
-                <p className="text-xs font-bold uppercase tracking-widest text-white/60">Passasjer</p>
-                <span className="rounded-full px-5 py-2 text-base font-black text-white landscape:px-3 landscape:py-1 landscape:text-sm"
-                  style={{ backgroundColor: colorWithAlpha(accent, 0.35, 'rgba(255,255,255,0.2)') }}>
-                  {passenger}
-                </span>
-              </div>
-            )}
-
-            {!done ? (
-              <>
-                {/* Step dots + hopp over */}
-                <div className="flex w-full items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    {[0, 1, 2, 3].map(i => (
-                      <div key={i} className={cn(
-                        'h-2 rounded-full transition-all duration-300 landscape:h-1.5',
-                        i < step ? 'w-4 bg-white/50 landscape:w-3'
-                        : i === step ? 'w-8 bg-white landscape:w-6'
-                        : 'w-4 bg-white/20 landscape:w-3'
-                      )} />
-                    ))}
-                  </div>
-                  <button
-                    onClick={() => setDone(true)}
-                    className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white/60 hover:text-white/90 transition-colors"
-                  >
-                    Hopp over
-                  </button>
-                </div>
-
-                {/* Question */}
-                <p className="text-center text-xl font-black text-white landscape:text-base">
-                  {STEP_LABELS[step]}
-                </p>
-
-                {/* Previous cards */}
-                {step >= 1 && (
-                  <div className="flex justify-center gap-2">
-                    {draws.slice(0, step).map((c, i) => (
-                      <PlayingCard key={i} card={c} small />
-                    ))}
-                  </div>
-                )}
-
-                {/* Current draw */}
-                <div className="flex justify-center">
-                  <PlayingCard card={currentDraw} faceDown={!revealed} />
-                </div>
-
-                {!revealed ? (
-                  <div className="flex w-full gap-2">
-                    {step === 0 && (
-                      <>
-                        <button onClick={() => answerStep0('rød')} className={cn(choiceClass, 'text-rose-300')}>🔴 Rød</button>
-                        <button onClick={() => answerStep0('sort')} className={cn(choiceClass, 'text-slate-300')}>⚫ Sort</button>
-                      </>
-                    )}
-                    {step === 1 && (
-                      <>
-                        <button onClick={() => answerStep1('høyere')} className={choiceClass}>↑ Høyere</button>
-                        <button onClick={() => answerStep1('lavere')} className={choiceClass}>↓ Lavere</button>
-                      </>
-                    )}
-                    {step === 2 && (
-                      <>
-                        <button onClick={() => answerStep2('innenfor')} className={choiceClass}>↔ Innenfor</button>
-                        <button onClick={() => answerStep2('utenfor')} className={choiceClass}>↕ Utenfor</button>
-                      </>
-                    )}
-                    {step === 3 && (
-                      <div className="grid w-full grid-cols-4 gap-2">
-                        {ALL_SUITS.map(s => (
-                          <button key={s} onClick={() => answerStep3(s)}
-                            className={cn(choiceClass, isRed(s) ? 'text-rose-300' : 'text-slate-200')}>
-                            {s}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex w-full flex-col items-center gap-3">
-                    {/* Feedback */}
-                    <div className={cn(
-                      'w-full rounded-2xl px-4 py-3 text-center text-sm font-black',
-                      lastCorrect
-                        ? 'bg-green-500/25 text-green-300'
-                        : 'bg-red-500/25 text-red-300'
-                    )}>
-                      {lastCorrect ? '✓ Riktig!' : `✗ Feil! +${formatSips(sips)}`}
-                      {!lastCorrect && wrong > sips && (
-                        <span className="ml-2 font-normal opacity-70">({wrong} slurker totalt)</span>
-                      )}
-                    </div>
-                    <button onClick={advance} className={primaryActionClass}>
-                      {step < 3 ? 'Neste →' : 'Se resultat →'}
-                    </button>
-                  </div>
-                )}
-              </>
-            ) : (
-              /* Final result */
-              <div className="flex flex-col items-center gap-4 text-center">
-                <div className="flex justify-center gap-2">
-                  {draws.map((c, i) => <PlayingCard key={i} card={c} small />)}
-                </div>
-                {wrong === 0 ? (
-                  <>
-                    <p className="text-2xl">🎉</p>
-                    <p className="text-xl font-black text-white">Perfekt runde!</p>
-                    <p className="text-sm text-white/60">Ingen slurker å drikke</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-xs font-bold uppercase tracking-widest text-white/60">
-                      {passenger ?? 'Passasjer'} drikker totalt
-                    </p>
-                    <p className="flex items-center gap-2 text-4xl font-black text-white">
-                      <Droplets className="h-8 w-8" />{wrong}
-                    </p>
-                    <p className="text-sm text-white/60">slurker</p>
-                  </>
-                )}
-                <button onClick={onNext} className={primaryActionClass}>Neste kort →</button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {!done && (
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/20 px-4 py-1.5 text-sm font-bold text-white/75 shadow-sm backdrop-blur-sm">
-            <Droplets className="h-4 w-4 shrink-0" />
-            {formatSips(sips)} per feil
-          </span>
-        )}
+          Hopp over
+        </button>
       </div>
-    </div>
+      {passengerLine}
+      <p className="text-[clamp(1.9rem,8.6vw,3rem)] leading-[1.06] font-extrabold tracking-[-0.025em] landscape:text-[clamp(1.4rem,8vh,2.6rem)]">
+        {STEP_LABELS[step]}
+      </p>
+      <div className="flex items-end gap-2">
+        {draws.slice(0, step).map((c, i) => <PlayingCard key={i} card={c} small />)}
+        <PlayingCard card={currentDraw} faceDown={!revealed} />
+      </div>
+      {!revealed && <CardHint icon={<Droplet />}>{formatSips(sips)} per feil.</CardHint>}
+    </CardLayout>
   )
 }

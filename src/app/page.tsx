@@ -1,176 +1,203 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Play, Beer, QrCode, UserPlus, LogIn } from 'lucide-react'
+import { ArrowLeft, ArrowRight, LogIn, QrCode, RotateCcw } from 'lucide-react'
 import type { Card } from '@/types/game'
 import { Logo } from '@/components/landing/logo'
 import { HowItWorks } from '@/components/landing/how-it-works'
 import { PlayerForm } from '@/components/landing/player-form'
 import { QrJoinMode } from '@/components/landing/qr-join-mode'
 import { InstallCta } from '@/components/landing/install-cta'
-import { useGame } from '@/context/game-context'
-import { useAthina } from '@/context/athina-context'
+import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
+import { Avatar } from '@/components/ui/player-chip'
+import { readLastGang, useGame } from '@/context/game-context'
 import { cn } from '@/lib/utils'
 
-type PlayerMode = 'manual' | 'qr'
+type Mode = 'manual' | 'qr'
+
+const pillCls =
+  'inline-flex h-11 items-center gap-1.5 rounded-full bg-tint px-4 text-sm font-bold text-fg transition-transform active:scale-95 [&_svg]:size-4'
 
 export default function LandingPage() {
   const router = useRouter()
   const { state, dispatch } = useGame()
-  const { isActive } = useAthina()
-  const [mode, setMode] = useState<PlayerMode>('manual')
+  const [mode, setMode] = useState<Mode>('manual')
   const [qrPlayers, setQrPlayers] = useState<string[]>([])
   const [qrCustomCards, setQrCustomCards] = useState<Card[]>([])
+  const [lastGang, setLastGang] = useState<string[]>([])
 
-  // Init med én tom rad så førstegangsbrukere ser hvor de skal skrive.
+  const players = state.players.filter((n) => n.trim() !== '')
+
   useEffect(() => {
-    if (state.players.length === 0) {
-      dispatch({ type: 'SET_PLAYERS', players: [''] })
-    }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    setLastGang(readLastGang())
+  }, [])
 
-  const validPlayers = state.players.filter((n) => n.trim() !== '')
-  const canStartManual = validPlayers.length >= 2
-  const canStartQr = qrPlayers.length >= 2
-  const canStart = mode === 'manual' ? canStartManual : canStartQr
+  const setPlayers = (next: string[]) => dispatch({ type: 'SET_PLAYERS', players: next })
+
+  const activePlayers = mode === 'manual' ? players : qrPlayers
+  const canStart = activePlayers.length >= 2
+  const showLastGang = mode === 'manual' && players.length === 0 && lastGang.length >= 2
+  const compact = mode === 'qr' || players.length > 0
 
   const handleStart = () => {
-    if (mode === 'manual') {
-      if (!canStartManual) return
-      dispatch({ type: 'SET_PLAYERS', players: validPlayers })
-      dispatch({ type: 'SET_PHASE', phase: 'pack-selection' })
-      router.push('/velg-pakke')
-    } else {
-      if (!canStartQr) return
-      dispatch({ type: 'SET_PLAYERS', players: qrPlayers })
-      if (qrCustomCards.length > 0) dispatch({ type: 'SET_CUSTOM_CARDS', cards: qrCustomCards })
-      dispatch({ type: 'SET_PHASE', phase: 'pack-selection' })
-      router.push('/velg-pakke')
-    }
+    if (!canStart) return
+    dispatch({ type: 'SET_PLAYERS', players: activePlayers })
+    if (mode === 'qr' && qrCustomCards.length > 0) dispatch({ type: 'SET_CUSTOM_CARDS', cards: qrCustomCards })
+    dispatch({ type: 'SET_PHASE', phase: 'pack-selection' })
+    router.push('/velg-pakke')
   }
 
-  const handleQrUpdate = (players: string[], customCards: Card[]) => {
-    setQrPlayers(players)
-    setQrCustomCards(customCards)
+  const backToManual = () => {
+    if (qrPlayers.length > 0) setPlayers(qrPlayers)
+    setMode('manual')
   }
 
-  const tabBase = cn(
-    'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-black transition-all',
-  )
-  const tabActive = isActive
-    ? 'bg-white/30 text-white shadow-sm'
-    : 'bg-forest text-lime shadow-sm'
-  const tabInactive = isActive
-    ? 'text-white/50 hover:text-white/80'
-    : 'text-forest/50 hover:text-forest/80'
+  const handleQrUpdate = useCallback((p: string[], cards: Card[]) => {
+    setQrPlayers(p)
+    setQrCustomCards(cards)
+  }, [])
+
+  const startLabel = canStart
+    ? 'Velg pakker'
+    : activePlayers.length === 1
+      ? 'Legg til én spiller til'
+      : 'Legg til minst to spillere'
 
   return (
-    <div
-      className="min-h-dvh flex flex-col transition-colors duration-700"
-      style={{ backgroundColor: isActive ? 'transparent' : '#A8E63D' }}
-    >
-      <div className="flex-1 flex flex-col items-center justify-center p-6 pb-0 max-w-md mx-auto w-full">
-        <Logo className="text-center mb-4" />
+    <main className="bg-page flex min-h-dvh flex-col text-fg landscape:h-dvh landscape:flex-row landscape:overflow-hidden">
+      <header
+        className={cn(
+          'relative px-4 pt-[max(0.75rem,env(safe-area-inset-top))]',
+          'landscape:flex landscape:w-[42%] landscape:flex-col landscape:items-center landscape:justify-center landscape:pl-[max(1rem,env(safe-area-inset-left))]'
+        )}
+      >
+        {mode === 'qr' ? (
+          <div className="flex items-center gap-2.5 landscape:hidden">
+            <IconButton label="Tilbake" onClick={backToManual}>
+              <ArrowLeft />
+            </IconButton>
+            <p className="text-[26px] font-extrabold tracking-[-0.03em]">Skann deg inn</p>
+          </div>
+        ) : (
+          <div className={cn('flex items-center justify-between gap-2 landscape:hidden', compact && 'hidden')}>
+            <div className="flex gap-2">
+              <HowItWorks />
+              <InstallCta />
+            </div>
+            <Link href="/join" className={pillCls}>
+              <LogIn />
+              Bli med i spill
+            </Link>
+          </div>
+        )}
 
-        <div className="mb-6">
-          <HowItWorks />
-        </div>
-
-        <div
-          className="w-full backdrop-blur-sm rounded-3xl p-6 shadow-lg transition-colors duration-700"
-          style={{ backgroundColor: isActive ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.6)' }}
-        >
-          {/* Mode toggle */}
-          <div
-            className={cn(
-              'flex gap-1 p-1 rounded-2xl mb-5',
-              isActive ? 'bg-white/10' : 'bg-forest/8'
-            )}
-          >
-            <button
-              onClick={() => setMode('manual')}
-              className={cn(tabBase, mode === 'manual' ? tabActive : tabInactive)}
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              Legg til selv
-            </button>
-            <button
-              onClick={() => setMode('qr')}
-              className={cn(tabBase, mode === 'qr' ? tabActive : tabInactive)}
-            >
-              <QrCode className="w-3.5 h-3.5" />
+        {compact && mode === 'manual' && (
+          <div className="flex items-center justify-between gap-2 landscape:hidden">
+            <Logo size="sm" />
+            <button type="button" onClick={() => setMode('qr')} className={pillCls}>
+              <QrCode />
               Skann inn
             </button>
           </div>
+        )}
 
-          {mode === 'manual' ? (
-            <PlayerForm
-              players={state.players}
-              onUpdate={(players) => dispatch({ type: 'SET_PLAYERS', players })}
-            />
+        <div className={cn('mt-8 mb-9 text-center', compact && 'hidden', 'landscape:my-0 landscape:block')}>
+          <Logo />
+          <p className="mt-3 text-base font-bold">Drikkespillet for hele gjengen</p>
+        </div>
+
+        <div className="mt-5 hidden gap-2 landscape:flex">
+          {mode === 'qr' ? (
+            <button type="button" onClick={backToManual} className={pillCls}>
+              <ArrowLeft />
+              Skriv navn i stedet
+            </button>
           ) : (
-            <QrJoinMode onUpdate={handleQrUpdate} />
+            <>
+              <HowItWorks />
+              <InstallCta />
+              <Link href="/join" className={pillCls}>
+                <LogIn />
+                Bli med
+              </Link>
+            </>
           )}
         </div>
+      </header>
 
-        <div className="mt-5">
-          <InstallCta />
-        </div>
+      <section
+        className={cn(
+          'k-glass mt-4 flex flex-1 flex-col gap-3.5 rounded-t-[32px] bg-surface px-4 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
+          'landscape:mt-0 landscape:ml-auto landscape:w-[min(440px,58%)] landscape:overflow-y-auto landscape:rounded-l-[32px] landscape:rounded-tr-none landscape:pt-[max(1.25rem,env(safe-area-inset-top))] landscape:pr-[max(1.25rem,env(safe-area-inset-right))]',
+          'mx-auto w-full max-w-xl'
+        )}
+      >
+        {mode === 'qr' ? (
+          <QrJoinMode initialPlayers={players} onUpdate={handleQrUpdate} />
+        ) : (
+          <>
+            {showLastGang && (
+              <div className="flex flex-col gap-3 rounded-[22px] bg-tint p-3.5">
+                <div className="flex items-center gap-3">
+                  <div className="flex">
+                    {lastGang.slice(0, 4).map((name, i) => (
+                      <Avatar
+                        key={`${name}-${i}`}
+                        name={name}
+                        index={i}
+                        className="-ml-2.5 size-[30px] border-[2.5px] border-[var(--k-sheet)] first:ml-0"
+                      />
+                    ))}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-base font-extrabold tracking-[-0.01em]">Samme gjeng som sist?</p>
+                    <p className="truncate text-[13px] font-semibold text-fg-soft">
+                      {lastGang.slice(0, 3).join(', ')}
+                      {lastGang.length > 3 && ` og ${lastGang.length - 3} til`}
+                    </p>
+                  </div>
+                </div>
+                <Button size="md" block onClick={() => setPlayers(lastGang)}>
+                  <RotateCcw />
+                  Bruk samme gjeng
+                </Button>
+              </div>
+            )}
 
-        <Link
-          href="/join"
-          className={cn(
-            'mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-black transition-all active:scale-95 shadow-sm',
-            isActive ? 'bg-white/40 text-[#FF1493] backdrop-blur-sm hover:bg-white/55' : 'bg-forest/10 text-forest hover:bg-forest/15'
-          )}
-        >
-          <LogIn className="w-4 h-4" />
-          Bli med i spill
-        </Link>
+            <div className="flex items-baseline justify-between">
+              <h2 className={cn('text-[30px] leading-none font-extrabold tracking-[-0.03em] landscape:text-2xl', showLastGang && 'text-xl')}>
+                {showLastGang ? 'Eller start på nytt' : 'Hvem er med?'}
+              </h2>
+              {players.length > 0 && <span className="text-[15px] font-extrabold">{players.length}</span>}
+            </div>
 
-        <p
-          className="text-center text-xs mt-3 max-w-xs inline-flex items-center gap-1.5"
-          style={{ color: isActive ? 'rgba(255,255,255,0.6)' : 'rgba(26,58,26,0.4)' }}
-        >
-          <Beer className="w-3.5 h-3.5 shrink-0" />
-          <span>
-            Drikk ansvarlig. 18+.{' '}
-            <Link href="/personvern" className="underline hover:opacity-80">
+            <PlayerForm players={players} onUpdate={setPlayers} />
+
+            {players.length === 0 && (
+              <button type="button" onClick={() => setMode('qr')} className={cn(pillCls, 'h-12 justify-center rounded-2xl landscape:hidden')}>
+                <QrCode />
+                La spillerne skanne seg inn
+              </button>
+            )}
+          </>
+        )}
+
+        <div className="mt-auto flex flex-col gap-2 pt-2">
+          <Button block onClick={handleStart} disabled={!canStart}>
+            {startLabel}
+            {canStart && <ArrowRight />}
+          </Button>
+          <p className="text-center text-xs font-semibold">
+            18+ · Drikk ansvarlig ·{' '}
+            <Link href="/personvern" className="underline underline-offset-2">
               Personvern
             </Link>
-          </span>
-        </p>
-
-        <div className="h-4" />
-      </div>
-
-      {/* Sticky start button — vises i begge moduser */}
-      <div
-        className="sticky bottom-0 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-sm transition-colors duration-700"
-        style={{ backgroundColor: isActive ? 'rgba(233,30,140,0.55)' : 'rgba(168,230,61,0.8)' }}
-      >
-        <div className="max-w-md mx-auto">
-          <button
-            onClick={handleStart}
-            disabled={!canStart}
-            className={cn(
-              'w-full min-h-[56px] rounded-2xl font-black text-lg flex items-center justify-center gap-2 transition-all active:scale-95',
-              canStart
-                ? isActive ? 'bg-white/30 text-white shadow-lg hover:bg-white/40 backdrop-blur-sm' : 'bg-forest text-lime shadow-lg hover:bg-forest-light'
-                : isActive ? 'bg-white/10 text-white/30 cursor-not-allowed' : 'bg-forest/20 text-forest/40 cursor-not-allowed'
-            )}
-          >
-            <Play className="w-5 h-5" />
-            {canStart
-              ? 'Start spill'
-              : mode === 'qr'
-                ? qrPlayers.length === 0 ? 'Venter på spillere…' : `Trenger ${2 - qrPlayers.length} til`
-                : 'Skriv inn minst 2 spillere'}
-          </button>
+          </p>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   )
 }

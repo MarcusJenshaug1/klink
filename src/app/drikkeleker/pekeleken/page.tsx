@@ -49,7 +49,7 @@ export default function PekelekenPage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
           Pekeleken
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -64,7 +64,7 @@ export default function PekelekenPage() {
           Spill Pekeleken →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Regler</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Regler</h2>
         <ol className="list-decimal pl-6 space-y-2 mb-10">
           <li>Samle minst 3 spillere (funker best med 4+)</li>
           <li>Les spørsmålet høyt: &quot;Hvem er mest sannsynlig til å ...?&quot;</li>
@@ -73,7 +73,7 @@ export default function PekelekenPage() {
           <li>Like mange pek? Alle drikker</li>
         </ol>
 
-        <h2 className="font-display text-3xl font-black mb-4">Eksempelspørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Eksempelspørsmål</h2>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li>Hvem er mest sannsynlig til å sovne først på festen?</li>
           <li>Hvem har sendt flest pinlige meldinger?</li>
@@ -81,13 +81,13 @@ export default function PekelekenPage() {
           <li>Hvem er mest glad i oppmerksomhet?</li>
         </ul>
 
-        <h2 className="font-display text-3xl font-black mb-4">Drøy Pekeleken</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Drøy Pekeleken</h2>
         <p className="mb-10">
-          Velg drøy modus for frekkere &quot;Hvem ...?&quot;-spørsmål. Passer for voksne
+          Velg en drøy pakke for frekkere &quot;Hvem ...?&quot;-spørsmål. Passer for voksne
           vorspiel der alle er komfortable med hardere innhold.
         </p>
 
-        <h2 className="font-display text-3xl font-black mb-4">Tips</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Tips</h2>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li>Ikke ta det personlig – det er en lek</li>
           <li>Jo flere spillere, jo morsommere</li>

@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { ChevronLeft, LayoutList } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { PackForm } from '@/components/admin/pack-form'
-import type { Droyhet } from '@/types/game'
 
 interface EditablePack {
   id: string
@@ -16,7 +15,6 @@ interface EditablePack {
   farge: string
   ikon: string
   aktiv: boolean
-  droyhet: Droyhet
 }
 
 interface PackRow {
@@ -27,7 +25,6 @@ interface PackRow {
   farge: string | null
   ikon: string | null
   aktiv: boolean | null
-  droyhet: Droyhet | null
 }
 
 export default function EditPackPage() {
@@ -53,7 +50,6 @@ export default function EditPackPage() {
         farge: row.farge ?? '#4B3FC7',
         ikon: row.ikon ?? 'default',
         aktiv: row.aktiv ?? true,
-        droyhet: row.droyhet ?? 'normal',
       } : null)
       setLoading(false)
     }
