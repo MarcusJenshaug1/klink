@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Nunito, Playfair_Display } from 'next/font/google'
+import { Bricolage_Grotesque, Playfair_Display } from 'next/font/google'
 import { GameProvider } from '@/context/game-context'
 import { AthinaProvider } from '@/context/athina-context'
 import { TrackingGate } from '@/components/tracking-gate'
@@ -9,15 +9,18 @@ import { AdminQuickAccess } from '@/components/admin-quick-access'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 
-const nunito = Nunito({
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-sans',
+  variable: '--font-bricolage',
+  axes: ['opsz'],
   display: 'swap',
 })
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
-  variable: '--font-display',
+  weight: ['900'],
+  style: ['normal', 'italic'],
+  variable: '--font-playfair',
   display: 'swap',
 })
 
@@ -145,7 +148,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="nb" className={`${nunito.variable} ${playfair.variable}`}>
+    <html lang="nb" className={`${bricolage.variable} ${playfair.variable}`}>
       <body>
         <script
           type="application/ld+json"
