@@ -75,7 +75,7 @@ function CardLayer({
           <span className="hidden text-[12.5px] font-bold text-on landscape:inline">
             {index + 1} av {total}
           </span>
-          <span className="ml-auto hidden items-baseline gap-1.5 text-on opacity-70 landscape:flex" aria-hidden>
+          <span className="ml-auto hidden items-baseline gap-1.5 text-on opacity-70 landscape:flex [@media(max-height:420px)]:landscape:hidden" aria-hidden>
             <span className="font-display text-[19px] font-black tracking-[-0.04em]">Klink</span>
             <span className="text-[11px] font-bold">klinkn.no</span>
           </span>
@@ -95,6 +95,7 @@ export default function GamePage() {
   const [leaving, setLeaving] = useState<Leaving | null>(null)
   const [bigScreen, setBigScreen] = useState(false)
   const [idle, setIdle] = useState(false)
+  const [safariHint, setSafariHint] = useState(false)
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const paused = sheet !== null || ruleOpen
@@ -134,6 +135,26 @@ export default function GamePage() {
       if (idleTimer.current) clearTimeout(idleTimer.current)
     }
   }, [bigScreen])
+
+  // Hint i Safari (ikke installert app): sveip opp for å skjule verktøylinjene.
+  useEffect(() => {
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (navigator as { standalone?: boolean }).standalone === true
+    if (standalone || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return
+    try {
+      if (sessionStorage.getItem('klink-safari-hint')) return
+      sessionStorage.setItem('klink-safari-hint', '1')
+    } catch { /* ignore */ }
+    setSafariHint(true)
+    const hide = () => setSafariHint(false)
+    const t = setTimeout(hide, 6000)
+    window.addEventListener('scroll', hide, { once: true, passive: true })
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('scroll', hide)
+    }
+  }, [])
 
   const activeRule = useMemo(() => {
     for (let i = state.currentCardIndex - 1; i >= 0; i--) {
@@ -266,8 +287,11 @@ export default function GamePage() {
   )
 
   return (
+    <>
+    {/* Gjør siden litt rullbar, så et sveip opp skjuler Safari sine verktøylinjer. */}
+    <div aria-hidden className="pointer-events-none h-[calc(100lvh+3rem)] w-px" />
     <div
-      className="fixed inset-0 overflow-hidden select-none no-overscroll"
+      className="fixed inset-0 overflow-hidden select-none overscroll-none"
       style={packStyle(currentPack.farge)}
       {...swipe}
     >
@@ -354,6 +378,14 @@ export default function GamePage() {
         </div>
       </div>
 
+      {safariHint && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(max(1.5rem,env(safe-area-inset-bottom))+5rem)] z-40 flex animate-fade-in justify-center landscape:bottom-4">
+          <span className="rounded-full bg-[rgba(8,12,8,0.78)] px-4 py-2 text-[13px] font-bold text-white shadow-lg">
+            Sveip opp for å skjule Safari-linjene
+          </span>
+        </div>
+      )}
+
       <CardTypeIntro type={currentCard.type} korttyper={state.korttyper} farge={currentPack.farge} />
 
       <GameMenu
@@ -384,5 +416,6 @@ export default function GamePage() {
         <Button className="mt-5 shrink-0" block onClick={() => setRuleOpen(false)}>Lukk</Button>
       </Sheet>
     </div>
+    </>
   )
 }
