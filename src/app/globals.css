@@ -172,12 +172,6 @@ body {
   overscroll-behavior: none;
 }
 
-/* Prevent pull-to-refresh on mobile during game */
-.no-overscroll {
-  overscroll-behavior: none;
-  touch-action: pan-x;
-}
-
 /* Token chips i admin-editor (innerHTML-basert, ikke Tailwind) */
 .klink-token {
   display: inline-flex;
