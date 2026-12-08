@@ -1,11 +1,14 @@
 'use client'
 
-import { useState } from 'react'
-import { Check, Info } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useAthina } from '@/context/athina-context'
-import { PackInfoModal } from './pack-info-modal'
+import { packStyle } from '@/lib/ui/pack-colors'
+import { PackIcon } from '@/components/ui/pack-icon'
+import { PackInfoSheet } from './pack-info-modal'
 import type { Pack } from '@/types/game'
+
+const LONG_PRESS_MS = 450
 
 interface PackCardProps {
   pack: Pack
@@ -16,87 +19,73 @@ interface PackCardProps {
 }
 
 export function PackCard({ pack, selected, onToggle, cardCount, playerCount }: PackCardProps) {
-  const { isActive: athina } = useAthina()
   const [infoOpen, setInfoOpen] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const longPressed = useRef(false)
+
+  const startPress = () => {
+    longPressed.current = false
+    timer.current = setTimeout(() => {
+      longPressed.current = true
+      try { navigator.vibrate?.(15) } catch {}
+      setInfoOpen(true)
+    }, LONG_PRESS_MS)
+  }
+  const endPress = () => {
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = null
+  }
 
   return (
     <>
-      <div
-        className={cn(
-          'relative w-full rounded-2xl p-4 text-left transition-all duration-200 overflow-hidden',
-          'text-white min-h-[118px] flex flex-col justify-between',
-          selected
-            ? 'shadow-xl scale-[1.02] ring-[3px] ring-inset ring-white/70'
-            : 'shadow-md opacity-85 hover:opacity-100',
-        )}
-        style={{ backgroundColor: pack.farge }}
-      >
-        {/* Full-card tap to toggle */}
+      <div className="deck relative h-[118px] landscape:h-24" style={packStyle(pack.farge)}>
+        <span aria-hidden className="absolute inset-x-2 -bottom-[5px] h-[30px] rounded-2xl bg-pc brightness-[0.72] athina-deck-layer" />
+        <span aria-hidden className="absolute inset-x-4 -bottom-2.5 h-[30px] rounded-2xl bg-pc brightness-50 athina-deck-layer" />
         <button
           type="button"
-          onClick={onToggle}
           aria-pressed={selected}
-          aria-label={`${selected ? 'Fjern' : 'Velg'} ${pack.navn}`}
-          className="absolute inset-0 rounded-2xl active:scale-[0.98] transition-transform"
-        />
-        {athina && <div className="absolute inset-0 bg-[#FF1493]/30 pointer-events-none" />}
-
-        <div className="relative z-10 pointer-events-none flex min-h-[86px] flex-col justify-between">
-
-          {/* Top row: name + selection indicator */}
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="font-black text-base sm:text-lg leading-tight flex-1">{pack.navn}</h3>
-              <div className={cn(
-                'mt-0.5 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-200 shrink-0',
-                selected
-                  ? 'bg-white shadow-sm scale-100'
-                  : 'border-2 border-white/35 scale-90',
-              )}>
-                <Check
-                  className={cn('w-3.5 h-3.5 transition-opacity duration-150', selected ? 'opacity-100' : 'opacity-0')}
-                  style={{ color: pack.farge }}
-                  strokeWidth={3}
-                />
-              </div>
-          </div>
-
-          {/* Bottom row: description + info button + card count */}
-          <div className="flex items-end justify-between gap-2 mt-2">
-            {pack.beskrivelse ? (
-              <p className="text-white/75 text-xs sm:text-sm leading-snug line-clamp-2 flex-1">
-                {pack.beskrivelse}
-              </p>
-            ) : (
-              <span className="flex-1" />
+          onClick={() => {
+            if (longPressed.current) {
+              longPressed.current = false
+              return
+            }
+            onToggle()
+          }}
+          onPointerDown={startPress}
+          onPointerUp={endPress}
+          onPointerLeave={endPress}
+          onPointerCancel={endPress}
+          onContextMenu={(e) => {
+            e.preventDefault()
+            setInfoOpen(true)
+          }}
+          className={cn(
+            'deck-face absolute inset-0 z-[1] flex flex-col justify-between overflow-hidden rounded-[18px] bg-pc p-3 text-left text-on transition-transform duration-200 select-none',
+            selected && '-translate-y-1.5 -rotate-[1.6deg] shadow-[0_14px_22px_-12px_rgba(0,0,0,0.55)]'
+          )}
+        >
+          <PackIcon pack={pack} aria-hidden className="pointer-events-none absolute -right-4 -bottom-5 size-[84px] -rotate-12 opacity-[0.13]" />
+          <span className="deck-icon flex size-[34px] items-center justify-center rounded-[11px] bg-on/15 landscape:hidden">
+            <PackIcon pack={pack} className="size-[18px]" />
+          </span>
+          <span
+            aria-hidden
+            className={cn(
+              'absolute top-3 right-3 flex size-[26px] items-center justify-center rounded-full',
+              selected ? 'bg-on text-pc' : 'shadow-[inset_0_0_0_2px_var(--on)]'
             )}
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setInfoOpen(true)}
-                aria-label={`Info om ${pack.navn}`}
-                className="pointer-events-auto -mb-1 -mr-1 w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/20 active:bg-white/30 transition"
-              >
-                <Info className="w-3.5 h-3.5 text-white/55" />
-              </button>
-              {cardCount !== undefined && (
-                <span className="text-white/60 text-xs font-bold tabular-nums">
-                  {cardCount} kort
-                </span>
-              )}
-            </div>
-          </div>
-
-        </div>
+          >
+            {selected && <Check className="size-[15px]" strokeWidth={3} />}
+          </span>
+          <span className="relative">
+            <span className="block pr-7 text-[16.5px] leading-[1.05] font-extrabold tracking-[-0.02em]">{pack.navn}</span>
+            {cardCount !== undefined && <span className="text-xs font-bold">{cardCount} kort</span>}
+          </span>
+        </button>
       </div>
 
       {infoOpen && (
-        <PackInfoModal
-          pack={pack}
-          cardCount={cardCount}
-          playerCount={playerCount}
-          onClose={() => setInfoOpen(false)}
-        />
+        <PackInfoSheet pack={pack} cardCount={cardCount} playerCount={playerCount} onClose={() => setInfoOpen(false)} />
       )}
     </>
   )

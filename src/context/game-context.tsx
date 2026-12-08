@@ -154,7 +154,7 @@ interface GameContextValue {
 const GameContext = createContext<GameContextValue | null>(null)
 
 const STATE_KEY = 'klink-game-state'
-const PLAYERS_KEY = 'klink-players'
+const LAST_GANG_KEY = 'klink-players'
 const STATE_TTL_MS = 24 * 60 * 60 * 1000
 
 interface PersistedState {
@@ -173,14 +173,6 @@ function loadInitialState(): GameState {
       }
       // Utløpt — rydd opp.
       localStorage.removeItem(STATE_KEY)
-    }
-  } catch { /* ignore */ }
-
-  try {
-    // 2. Fall-back: bare spillerne (langlivet).
-    const players = localStorage.getItem(PLAYERS_KEY)
-    if (players) {
-      return { ...initialState, players: JSON.parse(players) as string[] }
     }
   } catch { /* ignore */ }
 
@@ -205,10 +197,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const payload: PersistedState = { state, at: Date.now() }
       localStorage.setItem(STATE_KEY, JSON.stringify(payload))
     } catch { /* ignore */ }
-    try {
-      localStorage.setItem(PLAYERS_KEY, JSON.stringify(state.players))
-    } catch { /* ignore */ }
   }, [state])
+
+  // Husk gjengen når et spill starter, så forsiden kan foreslå den neste gang.
+  useEffect(() => {
+    if (state.phase !== 'playing' || state.players.length < 2) return
+    try {
+      localStorage.setItem(LAST_GANG_KEY, JSON.stringify(state.players))
+    } catch { /* ignore */ }
+  }, [state.phase, state.players])
 
   const currentCard =
     state.phase === 'playing' && state.currentCardIndex < state.deck.length
@@ -231,6 +228,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
       {children}
     </GameContext.Provider>
   )
+}
+
+export function readLastGang(): string[] {
+  try {
+    const raw = localStorage.getItem(LAST_GANG_KEY)
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null
+    return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === 'string' && p.trim() !== '') : []
+  } catch {
+    return []
+  }
 }
 
 export function useGame() {

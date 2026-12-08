@@ -2,16 +2,18 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, Play } from 'lucide-react'
+import { ArrowLeft, Play, Zap } from 'lucide-react'
 import { PackGrid } from '@/components/pack-selection/pack-grid'
+import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
 import { track } from '@/lib/analytics/events'
 import { useGame } from '@/context/game-context'
-import { useAthina } from '@/context/athina-context'
 import { usePacks } from '@/hooks/use-packs'
 import { useCards } from '@/hooks/use-cards'
 import { useCardCounts } from '@/hooks/use-card-counts'
+import { pickClassicMix, CLASSIC_MIX_SIZE } from '@/lib/game/classic-mix'
 import { cn } from '@/lib/utils'
-import type { Pack } from '@/types/game'
+import type { Card, Korttype, Pack } from '@/types/game'
 
 const CUSTOM_PACK: Pack = {
   id: '__custom__',
@@ -23,42 +25,46 @@ const CUSTOM_PACK: Pack = {
   aktiv: true,
 }
 
+function minPlayersFor(card: Card): number {
+  const text = `${card.innhold ?? ''} ${card.utfordring ?? ''}`
+  const slots = [...text.matchAll(/\{spiller(\d+)\}/g)].map((m) => parseInt(m[1]))
+  return Math.max(card.min_spillere ?? 2, slots.length > 0 ? Math.max(...slots) : 0)
+}
+
 export default function PackSelectionPage() {
   const router = useRouter()
   const { state, dispatch } = useGame()
-  const { isActive: athina } = useAthina()
   const { packs, loading: packsLoading, error: packsError, refetch: refetchPacks } = usePacks()
-  const { fetchCards, fetchKorttyper, loading: cardsLoading } = useCards()
+  const { fetchCards, fetchKorttyper } = useCards()
   const { counts: cardCounts, loaded: countsLoaded } = useCardCounts(state.players.length)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     () => (state.customCards?.length ?? 0) > 0 ? new Set(['__custom__']) : new Set()
   )
   const [startError, setStartError] = useState<string | null>(null)
+  const [busy, setBusy] = useState<'mix' | 'packs' | null>(null)
 
   const enrichedCounts = useMemo((): Record<string, number> => ({
     ...cardCounts,
-    ...((state.customCards?.length ?? 0) > 0 ? { '__custom__': state.customCards.length } : {}),
+    ...((state.customCards?.length ?? 0) > 0 ? { __custom__: state.customCards.length } : {}),
   }), [cardCounts, state.customCards])
 
-  // Skjul pakker som har 0 kort tilgjengelig
-  // (f.eks. fordi spillerantall filtrerer bort alt).
+  // Skjul pakker uten spillbare kort for dette antallet spillere.
   const allPacks = useMemo(() => {
-    const base = packs.filter((p) => {
-      if (countsLoaded && (enrichedCounts[p.id] ?? 0) === 0) return false
-      return true
-    })
+    const base = packs.filter((p) => !countsLoaded || (enrichedCounts[p.id] ?? 0) > 0)
     return (state.customCards?.length ?? 0) > 0 ? [CUSTOM_PACK, ...base] : base
   }, [packs, state.customCards, enrichedCounts, countsLoaded])
 
-  // Rydd selectedIds når pakker forsvinner fra visning.
   useEffect(() => {
     if (!countsLoaded) return
-    const visibleIds = new Set(allPacks.map((p) => p.id))
+    const visible = new Set(allPacks.map((p) => p.id))
     setSelectedIds((prev) => {
-      const next = new Set([...prev].filter((id) => visibleIds.has(id)))
+      const next = new Set([...prev].filter((id) => visible.has(id)))
       return next.size !== prev.size ? next : prev
     })
   }, [allPacks, countsLoaded])
+
+  const selected = allPacks.filter((p) => selectedIds.has(p.id))
+  const selectedCardCount = selected.reduce((sum, p) => sum + (enrichedCounts[p.id] ?? 0), 0)
 
   const togglePack = (id: string) => {
     setStartError(null)
@@ -70,254 +76,162 @@ export default function PackSelectionPage() {
     })
   }
 
-  const handleStart = async () => {
+  const loadPlayable = async (chosen: Pack[]): Promise<{ cards: Card[]; korttyper: Korttype[] } | null> => {
+    const packIds = chosen.map((p) => p.id).filter((id) => id !== '__custom__')
+    try {
+      const [fetched, korttyper] = await Promise.all([
+        packIds.length > 0 ? fetchCards(packIds) : Promise.resolve([] as Card[]),
+        fetchKorttyper(),
+      ])
+      const custom = chosen.some((p) => p.id === '__custom__') ? (state.customCards ?? []) : []
+      const cards = [...fetched, ...custom].filter((c) => minPlayersFor(c) <= state.players.length)
+      return { cards, korttyper }
+    } catch {
+      setStartError('Klarte ikke hente kortene akkurat nå. Sjekk nettet og prøv igjen.')
+      return null
+    }
+  }
+
+  const begin = (chosen: Pack[], cards: Card[], korttyper: Korttype[], source: 'mix' | 'packs') => {
+    dispatch({ type: 'SELECT_PACKS', packs: chosen })
+    dispatch({ type: 'SET_KORTTYPER', korttyper })
+    track('game_started', {
+      players: state.players.length,
+      packs: chosen.length,
+      pack_ids: source === 'mix' ? 'klassisk-miks' : chosen.map((p) => p.id).join(','),
+      cards_in_pool: cards.length,
+    })
+    dispatch({ type: 'START_GAME', cards })
+    router.push('/spill')
+  }
+
+  const startClassicMix = async () => {
     setStartError(null)
-    const selected = allPacks.filter((p) => selectedIds.has(p.id))
+    setBusy('mix')
+    const chosen = allPacks.filter((p) => p.id !== '__custom__')
+    const result = await loadPlayable(chosen)
+    setBusy(null)
+    if (!result) return
+    if (result.cards.length === 0) {
+      setStartError('Fant ingen kort som passer for så få spillere. Legg til flere spillere.')
+      return
+    }
+    begin(chosen, pickClassicMix(result.cards), result.korttyper, 'mix')
+  }
+
+  const startSelected = async () => {
+    setStartError(null)
     if (selected.length === 0) {
       setStartError('Velg minst én pakke.')
       return
     }
-    dispatch({ type: 'SELECT_PACKS', packs: selected })
-    const packIds = selected.map((p) => p.id).filter((id) => id !== '__custom__')
-    let fetchedCards: import('@/types/game').Card[] = []
-    let korttyper: import('@/types/game').Korttype[] = []
-    try {
-      ;[fetchedCards, korttyper] = await Promise.all([
-        packIds.length > 0 ? fetchCards(packIds) : Promise.resolve([] as import('@/types/game').Card[]),
-        fetchKorttyper(),
-      ])
-    } catch {
-      setStartError('Klarte ikke hente kortene akkurat nå. Sjekk nett og prøv igjen.')
+    setBusy('packs')
+    const result = await loadPlayable(selected)
+    setBusy(null)
+    if (!result) return
+    if (result.cards.length === 0) {
+      setStartError('Ingen kort i disse pakkene passer for så få spillere. Legg til flere spillere eller velg en annen pakke.')
+      track('pack_selection_empty', { players: state.players.length, packs: selected.length })
       return
     }
-    const customSelected = selectedIds.has('__custom__') ? (state.customCards ?? []) : []
-    const cards = [...fetchedCards, ...customSelected]
-    dispatch({ type: 'SET_KORTTYPER', korttyper })
-
-    const totalBeforeFilter = cards.length
-    let removedByPlayers = 0
-    let lowestMinRequired = Infinity
-    const filtered = cards.filter((c) => {
-      const allContent = (c.innhold ?? '') + ' ' + (c.utfordring ?? '')
-      const slotNums = [...allContent.matchAll(/\{spiller(\d+)\}/g)].map(m => parseInt(m[1]))
-      const minReq = Math.max(
-        c.min_spillere ?? 2,
-        slotNums.length > 0 ? Math.max(...slotNums) : 0
-      )
-      if (minReq > state.players.length) {
-        removedByPlayers++
-        if (minReq < lowestMinRequired) lowestMinRequired = minReq
-        return false
-      }
-      return true
-    })
-
-    if (totalBeforeFilter === 0) {
-      setStartError('De valgte pakkene har ingen kort. Velg en annen pakke.')
-      return
-    }
-    if (filtered.length === 0) {
-      if (removedByPlayers > 0) {
-        const needed = Math.max(1, lowestMinRequired - state.players.length)
-        const playerWord = needed === 1 ? 'spiller' : 'spillere'
-        setStartError(
-          state.players.length === 0
-            ? `Du har ingen spillere ennå — gå tilbake og legg til minst ${Math.max(2, lowestMinRequired)}.`
-            : `Pakkene krever minst ${lowestMinRequired} spillere — dere er ${state.players.length}. Legg til ${needed} ${playerWord} eller velg en annen pakke.`
-        )
-      } else {
-        setStartError('Ingen kort passer valgene dine. Prøv en annen pakke eller legg til spillere.')
-      }
-      track('pack_selection_empty', {
-        total_before: totalBeforeFilter,
-        removed_by_players: removedByPlayers,
-        lowest_min_required: lowestMinRequired === Infinity ? null : lowestMinRequired,
-        players: state.players.length,
-      })
-      return
-    }
-    track('game_started', {
-      players: state.players.length,
-      packs: selected.length,
-      pack_ids: selected.map((p) => p.id).join(','),
-      cards_in_pool: filtered.length,
-    })
-    dispatch({ type: 'START_GAME', cards: filtered })
-    router.push('/spill')
+    begin(selected, result.cards, result.korttyper, 'packs')
   }
 
-  const handleBack = () => {
+  const goBack = () => {
     dispatch({ type: 'SET_PHASE', phase: 'landing' })
     router.push('/')
   }
 
-  const canStart = selectedIds.size > 0 && !cardsLoading
+  const startLabel = selected.length === 0
+    ? 'Velg en pakke'
+    : `Spill ${selected.length} ${selected.length === 1 ? 'pakke' : 'pakker'}${countsLoaded ? ` · ${selectedCardCount} kort` : ''}`
 
-  const selectedCount = allPacks.filter((p) => selectedIds.has(p.id)).length
+  const spinner = <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+
+  const startButton = (
+    <Button block onClick={startSelected} disabled={selected.length === 0 || busy !== null}>
+      {busy === 'packs' ? spinner : (
+        <>
+          <Play />
+          <span className="landscape:hidden">{startLabel}</span>
+          <span className="hidden landscape:inline">{selected.length === 0 ? 'Velg en pakke' : countsLoaded ? `Spill · ${selectedCardCount} kort` : 'Spill'}</span>
+        </>
+      )}
+    </Button>
+  )
 
   return (
-    <div className="min-h-dvh flex flex-col transition-colors duration-700 relative" style={{ backgroundColor: athina ? 'transparent' : '#A8E63D' }}>
-      <div className="flex-1 flex flex-col p-6 gap-6 max-w-lg mx-auto w-full">
+    <main className="bg-page min-h-dvh text-fg landscape:flex landscape:h-dvh landscape:overflow-hidden">
+      <aside
+        className={cn(
+          'px-4 pt-[max(0.75rem,env(safe-area-inset-top))]',
+          'landscape:flex landscape:w-[260px] landscape:shrink-0 landscape:flex-col landscape:gap-3 landscape:pb-5 landscape:pl-[max(1rem,env(safe-area-inset-left))]'
+        )}
+      >
+        <div className="flex items-center gap-2.5">
+          <IconButton label="Tilbake" onClick={goBack}>
+            <ArrowLeft />
+          </IconButton>
+          <h1 className="text-[28px] font-extrabold tracking-[-0.03em] landscape:text-[22px]">Hva spiller vi?</h1>
+        </div>
 
-        {/* Header: back + players + steg-tittel */}
-        <div
-          className={cn('rounded-3xl transition-all duration-500', athina && 'p-4 -mx-1')}
-          style={athina ? { backgroundColor: 'rgba(0,0,0,0.28)', backdropFilter: 'blur(10px)' } : {}}
+        <button
+          type="button"
+          onClick={startClassicMix}
+          disabled={busy !== null || packsLoading || allPacks.length === 0}
+          className="quick mt-4 flex w-full items-center gap-3 rounded-[22px] p-3.5 text-left transition-transform active:scale-[0.98] disabled:opacity-60 landscape:mt-1 landscape:rounded-[18px] landscape:p-2.5"
         >
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              onClick={handleBack}
-              aria-label="Tilbake"
-              className={cn(
-                'shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors active:scale-95',
-                athina ? 'bg-white/20 text-white hover:bg-white/30' : 'bg-forest/10 text-forest hover:bg-forest/20'
-              )}
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
+          <span className="quick-icon flex size-[46px] shrink-0 items-center justify-center rounded-[14px] landscape:size-[38px]">
+            {busy === 'mix' ? spinner : <Zap className="size-[22px]" />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16.5px] font-extrabold tracking-[-0.02em]">Klassisk miks</span>
+            <span className="block text-[13px] font-semibold">Det beste fra alt · {CLASSIC_MIX_SIZE} kort</span>
+          </span>
+          <span aria-hidden className="quick-go flex size-10 shrink-0 items-center justify-center rounded-full landscape:hidden">
+            <Play className="size-[18px]" />
+          </span>
+        </button>
 
-            {/* Player chips */}
-            <div className="flex flex-wrap gap-1.5 min-w-0">
-              {state.players.map((p, i) => (
-                <span
-                  key={i}
-                  className={cn(
-                    'px-3 py-1 rounded-full text-sm font-semibold',
-                    athina ? 'bg-white/25 text-white' : 'bg-forest/10 text-forest'
-                  )}
-                >
-                  {p}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Tittel */}
-          <div className="mt-3">
-            <h1
-              className="font-display text-4xl font-black tracking-tight leading-none"
-              style={{ color: athina ? '#ffffff' : '#1A3A1A' }}
-            >
-              Velg pakker
-            </h1>
-            <p style={{ color: athina ? 'rgba(255,255,255,0.75)' : 'rgba(26,58,26,0.5)' }} className="font-medium mt-1">
-              Velg én eller flere spillpakker.
-            </p>
-          </div>
+        <div className="mt-auto hidden flex-col gap-2 landscape:flex">
+          {startError && <p className="text-sm font-bold text-danger" role="alert">{startError}</p>}
+          <p className="text-[13.5px] font-bold">{state.players.length} spillere · {selected.length} {selected.length === 1 ? 'pakke' : 'pakker'} valgt</p>
+          {startButton}
         </div>
+      </aside>
 
-        <>
-            {/* Pack grid */}
-            {packsLoading ? (
-              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 sm:gap-4" aria-label="Laster pakker">
-                {[...Array(6)].map((_, i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      'min-h-[118px] rounded-2xl animate-pulse',
-                      athina ? 'bg-white/18' : 'bg-white/45'
-                    )}
-                  />
-                ))}
-              </div>
-            ) : packsError ? (
-              <div
-                className={cn(
-                  'rounded-3xl px-6 py-10 text-center',
-                  athina ? 'bg-white/18 text-white' : 'bg-white/60 text-forest'
-                )}
-              >
-                <p className="font-black">Klarte ikke hente pakker</p>
-                <p className={cn('text-sm mt-1', athina ? 'text-white/70' : 'text-forest/60')}>
-                  Sjekk nettet og prøv igjen.
-                </p>
-                <button
-                  type="button"
-                  onClick={refetchPacks}
-                  className={cn(
-                    'mt-4 min-h-[44px] px-4 rounded-xl text-sm font-black transition-all active:scale-95',
-                    athina ? 'bg-white/30 text-white hover:bg-white/40' : 'bg-forest text-lime hover:bg-forest-light'
-                  )}
-                >
-                  Prøv igjen
-                </button>
-              </div>
-            ) : allPacks.length === 0 ? (
-              <div
-                className={cn(
-                  'rounded-3xl px-6 py-10 text-center',
-                  athina ? 'bg-white/18 text-white' : 'bg-white/60 text-forest'
-                )}
-              >
-                <p className="font-black">Ingen pakker tilgjengelig</p>
-                <p className={cn('text-sm mt-1', athina ? 'text-white/70' : 'text-forest/60')}>
-                  Sjekk nettet og prøv igjen, eller kontakt support hvis det vedvarer.
-                </p>
-                <button
-                  type="button"
-                  onClick={refetchPacks}
-                  className={cn(
-                    'mt-4 min-h-[44px] px-4 rounded-xl text-sm font-black transition-all active:scale-95',
-                    athina ? 'bg-white/30 text-white hover:bg-white/40' : 'bg-forest text-lime hover:bg-forest-light'
-                  )}
-                >
-                  Prøv igjen
-                </button>
-              </div>
-            ) : (
-              <>
-                <PackGrid
-                  packs={allPacks}
-                  selectedIds={selectedIds}
-                  onToggle={togglePack}
-                  cardCounts={enrichedCounts}
-                  playerCount={state.players.length}
-                />
-              </>
-            )}
-        </>
+      <section className="px-4 pb-40 landscape:flex-1 landscape:overflow-y-auto landscape:pt-[max(1.25rem,env(safe-area-inset-top))] landscape:pr-[max(1.5rem,env(safe-area-inset-right))] landscape:pb-6 landscape:pl-2">
+        <h2 className="pt-5 pb-2.5 text-[11px] font-extrabold tracking-[0.12em] uppercase landscape:hidden">Eller velg pakker selv</h2>
 
-        {/* Spacer for sticky button */}
-        <div className="h-4" />
-      </div>
+        {packsLoading ? (
+          <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 sm:grid-cols-3 landscape:grid-cols-3" aria-label="Laster pakker">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="h-[118px] animate-pulse rounded-[18px] bg-tint landscape:h-24" />
+            ))}
+          </div>
+        ) : packsError || allPacks.length === 0 ? (
+          <div className="k-glass rounded-[22px] bg-surface px-6 py-10 text-center">
+            <p className="font-extrabold">{packsError ? 'Klarte ikke hente pakker' : 'Ingen pakker tilgjengelig'}</p>
+            <p className="mt-1 text-sm font-medium">Sjekk nettet og prøv igjen.</p>
+            <Button size="md" className="mt-4" onClick={refetchPacks}>Prøv igjen</Button>
+          </div>
+        ) : (
+          <PackGrid
+            packs={allPacks}
+            selectedIds={selectedIds}
+            onToggle={togglePack}
+            cardCounts={countsLoaded ? enrichedCounts : undefined}
+            playerCount={state.players.length}
+          />
+        )}
+      </section>
 
-      {/* Sticky button */}
-      <div className="sticky bottom-0 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-sm transition-colors duration-700" style={{ backgroundColor: athina ? 'rgba(233,30,140,0.55)' : 'rgba(168,230,61,0.8)' }}>
-        <div className="max-w-lg mx-auto">
-          {startError && (
-            <p
-              className="mb-2 text-sm font-semibold text-center rounded-xl px-4 py-2"
-              style={{
-                backgroundColor: athina ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.75)',
-                color: athina ? '#fff' : '#991b1b',
-              }}
-            >
-              {startError}
-            </p>
-          )}
-          <button
-              onClick={handleStart}
-              disabled={!canStart}
-              className={cn(
-                'w-full min-h-[56px] rounded-2xl font-black text-lg flex items-center justify-center gap-2 transition-all active:scale-95',
-                canStart
-                  ? athina ? 'bg-white/30 text-white shadow-lg hover:bg-white/40 backdrop-blur-sm' : 'bg-forest text-lime shadow-lg hover:bg-forest-light'
-                  : athina ? 'bg-white/10 text-white/30 cursor-not-allowed' : 'bg-forest/20 text-forest/40 cursor-not-allowed'
-              )}
-            >
-              {cardsLoading ? (
-                <div className="w-5 h-5 border-2 border-lime/40 border-t-lime rounded-full animate-spin" />
-              ) : (
-                <>
-                  <Play className="w-5 h-5" />
-                  {selectedCount === 0
-                    ? 'Velg en pakke'
-                    : `Start med ${selectedCount} pakke${selectedCount !== 1 ? 'r' : ''}`}
-                </>
-              )}
-            </button>
+      <div className="page-fade fixed inset-x-0 bottom-0 z-10 px-4 pt-9 pb-[max(1.5rem,env(safe-area-inset-bottom))] landscape:hidden">
+        <div className="mx-auto flex max-w-xl flex-col gap-2">
+          {startError && <p className="k-glass rounded-xl bg-surface px-4 py-2 text-center text-sm font-bold" role="alert">{startError}</p>}
+          {startButton}
         </div>
       </div>
-    </div>
+    </main>
   )
 }

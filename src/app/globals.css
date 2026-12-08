@@ -270,3 +270,21 @@ select:focus-visible,
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Kortstokker i Athina: mørkt glass med pakkefargen i ikonet */
+html[data-athina='true'] .deck { --pc: #4A0628; --on: #FFFFFF; }
+html[data-athina='true'] .deck-face { background-color: rgba(58, 4, 32, 0.66); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html[data-athina='true'] .deck-face[aria-pressed='true'] { background-color: #FFFFFF; color: #A3104F; --on: #A3104F; --pc: #FFFFFF; }
+html[data-athina='true'] .athina-deck-layer { background-color: rgba(58, 4, 32, 0.5); filter: none; }
+
+/* Hurtigstart: mørk stripe på lime, hvit stripe i Athina */
+.quick { background-color: #1A3A1A; color: #F9F9F0; }
+.quick-icon { background-color: #A8E63D; color: #1A3A1A; }
+.quick-go { background-color: #F9F9F0; color: #1A3A1A; }
+html[data-athina='true'] .quick { background-color: #FFFFFF; color: #7D0C3E; }
+html[data-athina='true'] .quick-icon { background-color: #C2185B; color: #FFFFFF; }
+html[data-athina='true'] .quick-go { background-color: #A3104F; color: #FFFFFF; }
+
+/* Fade bak faste knapper nederst */
+.page-fade { background: linear-gradient(to bottom, transparent, #A8E63D 36%); }
+html[data-athina='true'] .page-fade { background: linear-gradient(to bottom, transparent, #8E0F45 40%); }

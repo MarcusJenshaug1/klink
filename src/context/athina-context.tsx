@@ -105,7 +105,7 @@ export function AthinaProvider({ children }: { children: ReactNode }) {
     <AthinaContext.Provider value={{ isActive, tap, toast }}>
       {/* Fixed leopard background — rendered first so all page content sits on top */}
       {isActive && (
-        <div aria-hidden className="athina-leopard fixed inset-0" />
+        <div aria-hidden className="athina-leopard fixed inset-0 -z-10" />
       )}
       {children}
     </AthinaContext.Provider>
