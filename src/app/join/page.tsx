@@ -40,7 +40,7 @@ export default function JoinPage() {
     <PublicPageShell className="flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <p className={cn('font-display text-5xl font-black tracking-tight leading-none', athina ? 'text-white' : 'text-forest')}>Klink</p>
+          <p className={cn('tracking-[-0.03em] text-5xl font-black tracking-tight leading-none', athina ? 'text-white' : 'text-forest')}>Klink</p>
           <p className={cn('font-semibold mt-1 text-sm', athina ? 'text-white/70' : 'text-forest/60')}>Bli med i et spill</p>
         </div>
 

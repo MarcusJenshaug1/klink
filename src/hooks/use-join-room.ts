@@ -11,6 +11,11 @@ function generateCode(): string {
   return Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 }
 
+const MAX_NAME = 24
+const MAX_PLAYERS = 30
+const MAX_CARD_TEXT = 280
+const MAX_CUSTOM_CARDS = 100
+
 export function useHostRoom() {
   const [code] = useState<string>(() => generateCode())
   const [players, setPlayers] = useState<string[]>([])
@@ -22,25 +27,29 @@ export function useHostRoom() {
     const supabase = createClient()
     const channel: RealtimeChannel = supabase
       .channel(`klink-${code}`)
-      .on('broadcast', { event: 'join' }, ({ payload }: { payload: { name?: string } }) => {
-        const name = payload?.name?.trim()
+      .on('broadcast', { event: 'join' }, ({ payload }: { payload: { name?: unknown } }) => {
+        const name = typeof payload?.name === 'string' ? payload.name.trim().slice(0, MAX_NAME) : ''
         if (!name) return
-        setPlayers((prev) => (prev.includes(name) ? prev : [...prev, name]))
+        setPlayers((prev) => (prev.includes(name) || prev.length >= MAX_PLAYERS ? prev : [...prev, name]))
       })
-      .on('broadcast', { event: 'card-submit' }, ({ payload }: { payload: { id?: string; innhold?: string; tittel?: string; author?: string } }) => {
-        const { id, innhold, tittel, author } = payload ?? {}
-        if (!innhold?.trim() || !id) return
+      .on('broadcast', { event: 'card-submit' }, ({ payload }: { payload: Record<string, unknown> }) => {
+        const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+        const id = str(payload?.id, 80)
+        const innhold = str(payload?.innhold, MAX_CARD_TEXT)
+        const tittel = str(payload?.tittel, 60)
+        const author = str(payload?.author, MAX_NAME)
+        if (!innhold || !id) return
         const card: Card = {
           id,
           spillpakke_id: '__custom__',
           type: 'egenkort',
-          tittel: tittel?.trim() || `${author ?? 'Anonym'}s kort`,
-          innhold: innhold.trim(),
-          custom_author: author?.trim() || 'Anonym',
+          tittel: tittel || `${author || 'Anonym'}s kort`,
+          innhold,
+          custom_author: author || 'Anonym',
           min_spillere: 1,
           aktiv: true,
         }
-        setCustomCards((prev) => prev.some((c) => c.id === id) ? prev : [...prev, card])
+        setCustomCards((prev) => prev.some((c) => c.id === id) || prev.length >= MAX_CUSTOM_CARDS ? prev : [...prev, card])
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
@@ -58,9 +67,9 @@ export function useHostRoom() {
   }, [])
 
   const addPlayer = useCallback((name: string) => {
-    const trimmed = name.trim()
+    const trimmed = name.trim().slice(0, MAX_NAME)
     if (!trimmed) return
-    setPlayers((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]))
+    setPlayers((prev) => (prev.includes(trimmed) || prev.length >= MAX_PLAYERS ? prev : [...prev, trimmed]))
   }, [])
 
   return { code, players, customCards, connected, removePlayer, addPlayer }

@@ -56,12 +56,12 @@ export function ConsentBanner() {
       aria-labelledby={titleId}
       className="fixed inset-x-0 bottom-0 z-[90] p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="max-w-2xl mx-auto bg-forest text-white rounded-3xl shadow-2xl p-5 sm:p-6">
-        <h2 id={titleId} className="font-display font-black text-lg sm:text-xl mb-2 flex items-center gap-2">
+      <div className="max-w-2xl mx-auto bg-forest text-cream rounded-3xl shadow-2xl p-5 sm:p-6">
+        <h2 id={titleId} className="font-extrabold tracking-[-0.02em] text-lg sm:text-xl mb-2 flex items-center gap-2">
           <Cookie className="w-5 h-5" />
           Cookies og analyse
         </h2>
-        <p className="text-sm text-white/80 leading-relaxed mb-4">
+        <p className="text-sm font-medium leading-relaxed mb-4">
           Klink bruker Google Analytics og Vercel Analytics for å forstå hvordan appen brukes,
           slik at vi kan forbedre den. IP-adresse anonymiseres. Du kan velge bort når som helst.
           Les mer i{' '}
@@ -70,13 +70,13 @@ export function ConsentBanner() {
         <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3">
           <button
             onClick={() => choose('declined')}
-            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm transition"
+            className="min-h-11 px-4 rounded-xl bg-white/12 hover:bg-white/20 font-bold text-sm transition"
           >
             Kun nødvendige
           </button>
           <button
             onClick={() => choose('accepted')}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-lime text-forest font-black text-sm hover:bg-lime-light active:scale-95 transition"
+            className="flex-1 min-h-11 px-4 rounded-xl bg-lime text-forest font-extrabold text-sm hover:bg-lime-light active:scale-95 transition"
           >
             Godta alle
           </button>

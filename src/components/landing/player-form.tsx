@@ -8,6 +8,8 @@ interface PlayerFormProps {
   players: string[]
   onUpdate: (players: string[]) => void
   autoFocus?: boolean
+  /** Fjern-knappen skjules når listen er nede i dette antallet */
+  minPlayers?: number
 }
 
 const MAX_LEN = 24
@@ -17,7 +19,7 @@ interface Removed {
   index: number
 }
 
-export function PlayerForm({ players, onUpdate, autoFocus = false }: PlayerFormProps) {
+export function PlayerForm({ players, onUpdate, autoFocus = false, minPlayers = 0 }: PlayerFormProps) {
   const [draft, setDraft] = useState('')
   const [removed, setRemoved] = useState<Removed | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -97,7 +99,7 @@ export function PlayerForm({ players, onUpdate, autoFocus = false }: PlayerFormP
         <ul className="flex flex-wrap gap-[7px]" aria-label="Spillere">
           {players.map((name, i) => (
             <li key={`${name}-${i}`} className="max-w-full">
-              <PlayerChip name={name} index={i} onRemove={() => remove(i)} />
+              <PlayerChip name={name} index={i} onRemove={players.length > minPlayers ? () => remove(i) : undefined} />
             </li>
           ))}
         </ul>

@@ -57,7 +57,7 @@ export default function FemFingrePage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl sm:text-6xl font-black tracking-tight leading-none mb-4">
           Fem fingre
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -73,7 +73,7 @@ export default function FemFingrePage() {
           Spill Fem fingre →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Regler</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Regler</h2>
         <ol className="list-decimal pl-6 space-y-2 mb-10">
           <li>Hold opp fem fingre.</li>
           <li>Bestem retning: drikk per finger <em>nede</em> (ting du har gjort) eller per finger <em>oppe</em> (ting du ikke har gjort).</li>
@@ -83,7 +83,7 @@ export default function FemFingrePage() {
           <li>Neste kort – ny runde, eventuelt ny retning.</li>
         </ol>
 
-        <h2 className="font-display text-3xl font-black mb-4">Hvorfor Fem fingre er gøy</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Hvorfor Fem fingre er gøy</h2>
         <p className="mb-4">
           Fem fingre fungerer fordi du hører hva andre har gjort – og ikke gjort. De
           rolige får plutselig straff hvis retningen er «drikk per finger oppe», og
@@ -94,7 +94,7 @@ export default function FemFingrePage() {
           så dere kan velge tone etter gjengen.
         </p>
 
-        <h2 className="font-display text-3xl font-black mb-4">Passer for</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Passer for</h2>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li>Vorspiel der dere allerede kjenner hverandre litt</li>
           <li>Fra 2 spillere og oppover</li>

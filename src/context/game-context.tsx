@@ -5,16 +5,13 @@ import {
   useContext,
   useReducer,
   useEffect,
+  useState,
   type ReactNode,
 } from 'react'
 import type { Card, Pack, GamePhase, GameState, Korttype } from '@/types/game'
 import { shuffle } from '@/lib/game/shuffle'
 import { shuffled } from '@/lib/game/interpolate'
 
-function generateCastCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  return Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
-}
 import { VEKT_MULTIPLIER } from '@/lib/game/vekt'
 
 type GameAction =
@@ -39,7 +36,6 @@ const initialState: GameState = {
   deck: [],
   currentCardIndex: 0,
   phase: 'landing',
-  castCode: generateCastCode(),
   korttyper: [],
   customCards: [],
   deckPlayerSeeds: [],
@@ -65,18 +61,28 @@ function buildWeightedDeck(cards: Card[]): Card[] {
   return shuffled
 }
 
+/** Nye spillerlister må slå ut på kortene som gjenstår, så de får ny rekkefølge fra nåværende kort. */
+function withPlayers(state: GameState, players: string[], keepCurrent = false): GameState {
+  if (state.deck.length === 0) return { ...state, players }
+  const keepUntil = keepCurrent ? state.currentCardIndex + 1 : state.currentCardIndex
+  const deckPlayerSeeds = state.deck.map((_, i) =>
+    i < keepUntil ? state.deckPlayerSeeds?.[i] ?? shuffled(players) : shuffled(players)
+  )
+  return { ...state, players, deckPlayerSeeds }
+}
+
 function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'SET_PLAYERS':
-      return { ...state, players: action.players }
+      return withPlayers(state, action.players)
 
     case 'ADD_PLAYER':
-      return { ...state, players: [...state.players, action.name] }
+      if (state.players.includes(action.name)) return state
+      return withPlayers(state, [...state.players, action.name], true)
 
     case 'REMOVE_PLAYER':
       return {
-        ...state,
-        players: state.players.filter((_, i) => i !== action.index),
+        ...withPlayers(state, state.players.filter((_, i) => i !== action.index)),
       }
 
     case 'SELECT_PACKS':
@@ -93,14 +99,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         deckPlayerSeeds,
         currentCardIndex: 0,
         phase: deck.length === 0 ? 'deck-empty' : 'playing',
-        castCode: state.castCode ?? generateCastCode(),
+        startedAt: Date.now(),
       }
     }
 
     case 'NEXT_CARD': {
       const nextIndex = state.currentCardIndex + 1
       if (nextIndex >= state.deck.length) {
-        return { ...state, currentCardIndex: nextIndex, phase: 'deck-empty' }
+        return { ...state, currentCardIndex: nextIndex, phase: 'deck-empty', endedAt: Date.now() }
       }
       return { ...state, currentCardIndex: nextIndex }
     }
@@ -120,6 +126,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         deckPlayerSeeds,
         currentCardIndex: 0,
         phase: deck.length === 0 ? 'deck-empty' : 'playing',
+        startedAt: Date.now(),
       }
     }
 
@@ -149,6 +156,8 @@ interface GameContextValue {
   currentCard: Card | null
   currentPack: Pack | null
   progress: { current: number; total: number }
+  /** true når lagret tilstand er lest inn fra localStorage */
+  hydrated: boolean
 }
 
 const GameContext = createContext<GameContextValue | null>(null)
@@ -183,12 +192,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // Always start with initialState (same on server and client) to avoid hydration mismatch.
   // Load persisted state client-side after mount.
   const [state, dispatch] = useReducer(gameReducer, initialState)
+  const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
     const loaded = loadInitialState()
     if (loaded !== initialState) {
       dispatch({ type: 'RESTORE_STATE', state: loaded })
     }
+    setHydrated(true)
   }, [])
 
   // Sync full state to localStorage (med tidsstempel) + spillere alene.
@@ -223,7 +234,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   return (
     <GameContext.Provider
-      value={{ state, dispatch, currentCard, currentPack, progress }}
+      value={{ state, dispatch, currentCard, currentPack, progress, hydrated }}
     >
       {children}
     </GameContext.Provider>

@@ -54,6 +54,9 @@ export interface GameState {
   phase: GamePhase
   korttyper: Korttype[]
   customCards: Card[]
-  castCode?: string
   deckPlayerSeeds: string[][]
+  /** Tidspunkt (ms) da kortstokken ble startet */
+  startedAt?: number
+  /** Tidspunkt (ms) da kortstokken ble tom */
+  endedAt?: number
 }

@@ -28,7 +28,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
 
         {/* Logo */}
         <div className="text-center mb-8">
-          <p className="font-display text-5xl font-black text-forest tracking-tight leading-none">Klink</p>
+          <p className="tracking-[-0.03em] text-5xl font-black text-forest tracking-tight leading-none">Klink</p>
           <p className="text-forest/60 font-semibold mt-1 text-sm">Drikkespill</p>
         </div>
 

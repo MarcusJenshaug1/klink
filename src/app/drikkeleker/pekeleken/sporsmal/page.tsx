@@ -69,7 +69,7 @@ export default function PekelekenSporsmalPage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl font-black tracking-tight mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl font-black tracking-tight mb-4">
           Pekeleken-spørsmål
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -85,19 +85,19 @@ export default function PekelekenSporsmalPage() {
           Spill med hele biblioteket →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Morsomme &quot;Hvem ...?&quot;-spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Morsomme &quot;Hvem ...?&quot;-spørsmål</h2>
         <p className="mb-4 opacity-80">For alle grupper – ufarlige og humoristiske.</p>
         <List items={sjov} />
 
-        <h2 className="font-display text-3xl font-black mb-4">Personlige spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Personlige spørsmål</h2>
         <p className="mb-4 opacity-80">Litt mer på kanten – best blant venner.</p>
         <List items={personlig} />
 
-        <h2 className="font-display text-3xl font-black mb-4">Drøye spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Drøye spørsmål</h2>
         <p className="mb-4 opacity-80">Kun for voksne vorspiel.</p>
         <List items={droy} />
 
-        <h2 className="font-display text-3xl font-black mb-4">Slik spilles det</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Slik spilles det</h2>
         <ol className="list-decimal pl-6 space-y-1 mb-10">
           <li>Les spørsmålet høyt</li>
           <li>Tell ned: 3, 2, 1 – alle peker samtidig</li>

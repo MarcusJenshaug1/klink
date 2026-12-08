@@ -49,7 +49,7 @@ export default function DroyePage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl sm:text-6xl font-black tracking-tight mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl sm:text-6xl font-black tracking-tight mb-4">
           Drøye drikkeleker
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -64,27 +64,27 @@ export default function DroyePage() {
           Spill drøye pakker →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Drøye spillpakker</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Drøye spillpakker</h2>
         <ul className="space-y-4 mb-10">
           <li className="bg-white/60 backdrop-blur-sm rounded-2xl p-5">
-            <h3 className="font-display text-xl font-black mb-1">Drøy Jeg har aldri</h3>
+            <h3 className="tracking-[-0.03em] text-xl font-black mb-1">Drøy Jeg har aldri</h3>
             <p className="opacity-80">Frekke utsagn som går på intimt, flaut og personlig. Drikker man? Da har man gjort det.</p>
           </li>
           <li className="bg-white/60 backdrop-blur-sm rounded-2xl p-5">
-            <h3 className="font-display text-xl font-black mb-1">Drøy Pekeleken</h3>
+            <h3 className="tracking-[-0.03em] text-xl font-black mb-1">Drøy Pekeleken</h3>
             <p className="opacity-80">&quot;Hvem ...?&quot; med frekkere vri. Pek samtidig – den med flest pek drikker.</p>
           </li>
           <li className="bg-white/60 backdrop-blur-sm rounded-2xl p-5">
-            <h3 className="font-display text-xl font-black mb-1">Drøy Snusboksen</h3>
+            <h3 className="tracking-[-0.03em] text-xl font-black mb-1">Drøy Snusboksen</h3>
             <p className="opacity-80">Korte, direkte og frekke &quot;Hvem ...?&quot;-spørsmål i høyt tempo.</p>
           </li>
           <li className="bg-white/60 backdrop-blur-sm rounded-2xl p-5">
-            <h3 className="font-display text-xl font-black mb-1">Klink drøy-pakke</h3>
+            <h3 className="tracking-[-0.03em] text-xl font-black mb-1">Klink drøy-pakke</h3>
             <p className="opacity-80">Festspørsmål og utfordringer med frekk vri – den drøyeste samlingen.</p>
           </li>
         </ul>
 
-        <h2 className="font-display text-3xl font-black mb-4">Når passer drøye drikkeleker?</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Når passer drøye drikkeleker?</h2>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li>Voksne vorspiel med venner du kjenner godt</li>
           <li>Utdrikningslag og polterabend</li>
@@ -92,14 +92,14 @@ export default function DroyePage() {
           <li><strong>Ikke</strong> for familieselskap, jobbfester eller første gang gruppen møtes</li>
         </ul>
 
-        <h2 className="font-display text-3xl font-black mb-4">Respekt</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Respekt</h2>
         <p className="mb-10">
           Drøye drikkeleker er moro når alle er med. Sjekk før spillet at alle er
           komfortable. Ingen skal presses til å svare eller drikke mot egen vilje.
           Ha det gøy – med måte.
         </p>
 
-        <h2 className="font-display text-3xl font-black mb-4">Ofte stilte spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Ofte stilte spørsmål</h2>
         <dl className="space-y-5 mb-12">
           <div>
             <dt className="font-bold">Hva er drøye drikkeleker?</dt>

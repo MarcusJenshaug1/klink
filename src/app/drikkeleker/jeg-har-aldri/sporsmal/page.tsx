@@ -69,7 +69,7 @@ export default function SporsmalPage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl font-black tracking-tight mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl font-black tracking-tight mb-4">
           Jeg har aldri-spørsmål
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -84,19 +84,19 @@ export default function SporsmalPage() {
           Spill med hele biblioteket →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Milde spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Milde spørsmål</h2>
         <p className="mb-4 opacity-80">Bra for blandede grupper og familieselskap.</p>
         <List items={mild} />
 
-        <h2 className="font-display text-3xl font-black mb-4">Morsomme spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Morsomme spørsmål</h2>
         <p className="mb-4 opacity-80">Gode til vorspiel – alle kan være med.</p>
         <List items={morsom} />
 
-        <h2 className="font-display text-3xl font-black mb-4">Drøye spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Drøye spørsmål</h2>
         <p className="mb-4 opacity-80">Kun for voksne vorspiel med venner som tåler litt.</p>
         <List items={droy} />
 
-        <h2 className="font-display text-3xl font-black mb-4">Tips til egne spørsmål</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Tips til egne spørsmål</h2>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li>Start enkelt – varm opp før dere blir personlige</li>
           <li>Spør ting du faktisk ikke vet om gjengen</li>

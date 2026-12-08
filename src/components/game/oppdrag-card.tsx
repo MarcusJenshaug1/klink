@@ -1,20 +1,11 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
-import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
-import { interpolateToSegments } from '@/lib/game/interpolate'
-import { getCardSips, replaceSips } from '@/lib/game/sips'
-import { useAthina } from '@/context/athina-context'
-import { cn } from '@/lib/utils'
-import type { Card, Pack, Korttype } from '@/types/game'
-
-interface OppdragCardProps {
-  card: Card
-  pack: Pack
-  players: string[]
-  korttyper: Korttype[]
-  onNext: () => void
-}
+import { useState, useEffect, useRef } from 'react'
+import { Eye, EyeOff, Search } from 'lucide-react'
+import { getCardSips } from '@/lib/game/sips'
+import { Button } from '@/components/ui/button'
+import { CardHint, CardLayout, CardText, Eyebrow, PlayerName, useCardSegments } from './card-parts'
+import type { GameCardProps } from './game-card'
 
 type Phase = 'intro' | 'peek' | 'done'
 
@@ -35,20 +26,14 @@ function pickMission(innhold: string): string {
   return innhold
 }
 
-export function OppdragCard({ card, pack, players, korttyper, onNext }: OppdragCardProps) {
-  const { isActive: athina } = useAthina()
-  const meta = getCardTypeMeta(card.type, korttyper)
+const HEADLINE = 'text-[clamp(1.9rem,8.6vw,3.2rem)] leading-[1.06] font-extrabold tracking-[-0.025em] text-pretty landscape:text-[clamp(1.6rem,9vh,3.2rem)]'
 
+/** Én spiller ser oppdraget i noen sekunder. Resten av bordet skal prøve å avsløre det. */
+export function OppdragCard({ card, players, playerPool, onNext }: GameCardProps) {
   const sips = getCardSips(card)
 
   const [selectedMission, setSelectedMission] = useState(() => pickMission(card.innhold))
-
-  const segments = useMemo(() => {
-    const raw = interpolateToSegments(selectedMission, players)
-    return raw.map(seg =>
-      seg.type === 'text' ? { ...seg, text: replaceSips(seg.text, sips) } : seg
-    )
-  }, [selectedMission, players, sips])
+  const segments = useCardSegments(selectedMission, players, sips, playerPool) ?? []
 
   const hasPlayers = players.length > 0
   const agentIdx = hasPlayers ? seedIndex(card.id, players.length) : 0
@@ -85,109 +70,54 @@ export function OppdragCard({ card, pack, players, korttyper, onNext }: OppdragC
     setPhase('done')
   }
 
-  const accent = athina ? '#FF1493' : meta.farge ?? pack.farge
-  const primaryActionClass = cn(
-    'w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-base shadow-lg transition-all hover:opacity-95 active:scale-[0.98] landscape:py-2.5 landscape:text-sm',
-    athina ? 'bg-white/30 text-white' : 'bg-forest text-lime'
-  )
+  if (phase === 'peek') {
+    return (
+      <CardLayout
+        action={
+          <>
+            <div className="flex flex-col gap-1 landscape:items-center" role="timer" aria-live="off">
+              <Eyebrow>Skjules om</Eyebrow>
+              <p className="text-[4.5rem] leading-none font-extrabold tracking-[-0.04em] tabular-nums landscape:text-[clamp(3rem,18vh,6rem)]">
+                {peekCountdown}
+              </p>
+            </div>
+            <Button variant="on-soft" block onClick={hideMission}>
+              <EyeOff />
+              Skjul nå
+            </Button>
+          </>
+        }
+      >
+        <Eyebrow>Ditt hemmelige oppdrag</Eyebrow>
+        <CardText segments={segments} />
+      </CardLayout>
+    )
+  }
+
+  if (phase === 'done') {
+    return (
+      <CardLayout action={<Button variant="on" block onClick={onNext}>Neste kort</Button>}>
+        <p className={HEADLINE}>
+          <PlayerName name={agent} /> har et hemmelig oppdrag
+        </p>
+        <CardHint icon={<Search />}>Oppdraget varer ut spillet. De andre prøver å avsløre det.</CardHint>
+      </CardLayout>
+    )
+  }
 
   return (
-    <div
-      className="absolute inset-0 flex flex-col items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_4.25rem)] pb-[calc(env(safe-area-inset-bottom)_+_6.75rem)] transition-colors duration-700 sm:px-5 landscape:px-20 landscape:pt-14 landscape:pb-20"
-      style={{ backgroundColor: athina ? 'transparent' : pack.farge }}
+    <CardLayout
+      action={
+        <Button variant="on" block onClick={startPeek} className="min-h-16 text-lg landscape:min-h-14">
+          <Eye />
+          Vis oppdraget
+        </Button>
+      }
     >
-      <div className="flex min-h-0 w-full max-w-sm flex-col items-center gap-3 md:max-w-xl md:gap-5 lg:max-w-2xl xl:max-w-3xl landscape:max-w-2xl landscape:gap-2 lg:landscape:max-w-3xl">
-
-        {/* Badge */}
-        <div className="flex justify-center">
-          <div
-            className={cn(
-              'inline-flex max-w-[calc(100vw_-_2rem)] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-sm backdrop-blur-sm sm:max-w-sm',
-              athina ? 'border-white/30 bg-white/18' : 'border-white/20'
-            )}
-            style={athina ? undefined : { backgroundColor: accent }}
-          >
-            <meta.icon className="w-3.5 h-3.5" />
-            <span className="truncate">{card.tittel || meta.label}</span>
-          </div>
-        </div>
-
-        {/* Main card */}
-        <div
-          className={cn(
-            'relative flex max-h-[calc(100dvh-13.5rem)] w-full flex-col gap-5 overflow-x-hidden overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop-blur-md sm:p-7 md:gap-7 md:p-10 landscape:max-h-[calc(100dvh-8.5rem)] landscape:gap-4 landscape:rounded-2xl landscape:p-5',
-            athina ? 'border-white/30 bg-white/18' : 'border-white/25 bg-white/18'
-          )}
-          style={{
-            boxShadow: athina
-              ? '0 0 0 2px rgba(255,215,0,0.35), 0 24px 45px rgba(0,0,0,0.16)'
-              : '0 24px 45px rgba(0,0,0,0.16)',
-          }}
-        >
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent }} />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-28"
-            style={{ background: `linear-gradient(180deg, ${colorWithAlpha(accent, 0.24, 'rgba(255,255,255,0.14)')}, transparent)` }} />
-          {athina && <div className="pointer-events-none absolute inset-0 bg-[#FF1493]/30" />}
-
-          <div className="relative z-10 flex flex-col items-center gap-5 md:gap-7 landscape:gap-4">
-
-            {phase === 'intro' && (
-              <>
-                <p className="text-5xl select-none landscape:text-4xl">🕵️</p>
-                <p className="text-center text-xl font-black text-white landscape:text-lg">Hemmelig oppdrag!</p>
-                <p className="text-center text-sm text-white/70">
-                  Kun for <span className="font-black text-white">{agent}</span> sine øyne.
-                  Alle andre — se vekk! 🙈
-                </p>
-                <button onClick={startPeek} className={primaryActionClass}>
-                  {agent} — trykk for å se oppdraget
-                </button>
-              </>
-            )}
-
-            {phase === 'peek' && (
-              <>
-                <div className="flex w-full items-center justify-between">
-                  <p className="text-xs font-bold uppercase tracking-widest text-white/60">Ditt hemmelige oppdrag</p>
-                  <span className={cn(
-                    'tabular-nums text-sm font-black',
-                    peekCountdown <= 3 ? 'text-red-300 animate-pulse' : 'text-white/50'
-                  )}>{peekCountdown}s</span>
-                </div>
-                <p className="break-words text-center text-2xl font-semibold leading-snug text-white sm:text-3xl landscape:text-xl [overflow-wrap:anywhere]">
-                  {segments.map((seg, i) =>
-                    seg.type === 'player' ? (
-                      <mark key={i} className={cn(
-                        'mx-0.5 inline-block rounded-full px-2.5 py-0.5 align-baseline font-black not-italic shadow-sm',
-                        athina ? 'bg-white text-[#FF1493]' : 'bg-white/30 text-white'
-                      )}>
-                        {seg.name}
-                      </mark>
-                    ) : <span key={i}>{seg.text}</span>
-                  )}
-                </p>
-                <button onClick={hideMission} className={primaryActionClass}>
-                  Skjul oppdraget →
-                </button>
-              </>
-            )}
-
-            {phase === 'done' && (
-              <>
-                <p className="text-5xl select-none landscape:text-4xl">🤫</p>
-                <p className="text-center text-xl font-black text-white landscape:text-lg">
-                  <span className={cn(athina ? 'text-white' : 'text-white')}>{agent}</span> har et hemmelig oppdrag!
-                </p>
-                <p className="text-center text-sm text-white/60">
-                  Oppdraget varer ut spillet. De andre prøver å avsløre deg!
-                </p>
-                <button onClick={onNext} className={primaryActionClass}>Neste kort →</button>
-              </>
-            )}
-
-          </div>
-        </div>
-      </div>
-    </div>
+      <p className={HEADLINE}>
+        Bare <PlayerName name={agent} /> skal se
+      </p>
+      <CardHint icon={<EyeOff />}>Alle andre ser bort. Oppdraget vises i {PEEK_SECONDS} sekunder.</CardHint>
+    </CardLayout>
   )
 }

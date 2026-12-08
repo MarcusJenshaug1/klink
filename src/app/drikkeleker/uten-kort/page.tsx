@@ -25,7 +25,7 @@ export default function UtenKortPage() {
           </Link>
         </nav>
 
-        <h1 className="font-display text-5xl sm:text-6xl font-black tracking-tight mb-4">
+        <h1 className="tracking-[-0.03em] text-5xl sm:text-6xl font-black tracking-tight mb-4">
           Drikkeleker uten kort
         </h1>
         <p className="text-lg mb-8 opacity-80">
@@ -40,7 +40,7 @@ export default function UtenKortPage() {
           Start spill uten utstyr →
         </Link>
 
-        <h2 className="font-display text-3xl font-black mb-4">Hvorfor spille uten kort?</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Hvorfor spille uten kort?</h2>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li>Ingenting å miste eller glemme</li>
           <li>Alltid tilgjengelig – mobilen har du uansett med deg</li>
@@ -49,7 +49,7 @@ export default function UtenKortPage() {
           <li>Gratis – slipper å kjøpe ny kortstokk hver gang</li>
         </ul>
 
-        <h2 className="font-display text-3xl font-black mb-4">Slik fungerer det</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Slik fungerer det</h2>
         <ol className="list-decimal pl-6 space-y-2 mb-10">
           <li>Gå til klinkn.no på mobilen</li>
           <li>Legg til spillere – minst 2</li>
@@ -58,7 +58,7 @@ export default function UtenKortPage() {
           <li>Send mobilen rundt – én skjerm holder for hele gjengen</li>
         </ol>
 
-        <h2 className="font-display text-3xl font-black mb-4">Drikkespill du kan spille uten utstyr</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Drikkespill du kan spille uten utstyr</h2>
         <p className="mb-4">Alle Klink-pakker spilles uten kort eller utstyr:</p>
         <ul className="list-disc pl-6 space-y-2 mb-10">
           <li><Link href="/drikkeleker/jeg-har-aldri" className="underline">Jeg har aldri</Link> – klassikeren</li>
@@ -67,7 +67,7 @@ export default function UtenKortPage() {
           <li>Klink-pakker – festspørsmål og utfordringer</li>
         </ul>
 
-        <h2 className="font-display text-3xl font-black mb-4">Hvor kan dere spille?</h2>
+        <h2 className="tracking-[-0.03em] text-3xl font-black mb-4">Hvor kan dere spille?</h2>
         <p className="mb-10">
           Overalt hvor dere har mobil og wifi (eller 4G). Vorspiel, hytta, stranda,
           campingvogn, toget – Klink funker. Med PWA-modus kan du til og med spille
