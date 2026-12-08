@@ -7,7 +7,7 @@ import {
   useEffect,
   type ReactNode,
 } from 'react'
-import type { Card, Pack, GamePhase, GameState, Intensitet, Droyhet, Korttype } from '@/types/game'
+import type { Card, Pack, GamePhase, GameState, Korttype } from '@/types/game'
 import { shuffle } from '@/lib/game/shuffle'
 import { shuffled } from '@/lib/game/interpolate'
 
@@ -16,7 +16,6 @@ function generateCastCode(): string {
   return Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 }
 import { VEKT_MULTIPLIER } from '@/lib/game/vekt'
-import { getDroyhetCopies } from '@/lib/game/droyhet'
 
 type GameAction =
   | { type: 'SET_PLAYERS'; players: string[] }
@@ -28,8 +27,6 @@ type GameAction =
   | { type: 'PREV_CARD' }
   | { type: 'RESHUFFLE' }
   | { type: 'SET_PHASE'; phase: GamePhase }
-  | { type: 'SET_INTENSITET'; intensitet: Intensitet }
-  | { type: 'SET_DROYHET'; droyhet: Droyhet }
   | { type: 'SET_KORTTYPER'; korttyper: Korttype[] }
   | { type: 'SET_CUSTOM_CARDS'; cards: Card[] }
   | { type: 'RESET' }
@@ -42,24 +39,16 @@ const initialState: GameState = {
   deck: [],
   currentCardIndex: 0,
   phase: 'landing',
-  intensitet: 'medium',
-  droyhet: 'normal',
   castCode: generateCastCode(),
   korttyper: [],
   customCards: [],
   deckPlayerSeeds: [],
 }
 
-/**
- * Bygg vektet deck: for hvert kort: copies = VEKT_MULTIPLIER[vekt] * DROYHET_BLEND[valgt][kortDroyhet].
- * Hopp over når copies = 0. Shuffle + dedup-streak så samme ID ikke kommer rett etter hverandre.
- */
-function buildWeightedDeck(cards: Card[], selectedDroyhet: Droyhet): Card[] {
+function buildWeightedDeck(cards: Card[]): Card[] {
   const replicated: Card[] = []
   for (const c of cards) {
-    const vektMult = VEKT_MULTIPLIER[c.vekt ?? 'vanlig']
-    const droyhetMult = getDroyhetCopies(selectedDroyhet, c.droyhet ?? 'normal')
-    const copies = vektMult * droyhetMult
+    const copies = VEKT_MULTIPLIER[c.vekt ?? 'vanlig']
     for (let i = 0; i < copies; i++) replicated.push(c)
   }
   const shuffled = shuffle(replicated)
@@ -94,7 +83,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, selectedPacks: action.packs }
 
     case 'START_GAME': {
-      const deck = buildWeightedDeck(action.cards, state.droyhet)
+      const deck = buildWeightedDeck(action.cards)
       const players = state.players
       const deckPlayerSeeds = deck.map(() => shuffled(players))
       return {
@@ -123,7 +112,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'RESHUFFLE': {
-      const deck = buildWeightedDeck(state.cards, state.droyhet)
+      const deck = buildWeightedDeck(state.cards)
       const deckPlayerSeeds = deck.map(() => shuffled(state.players))
       return {
         ...state,
@@ -136,12 +125,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'SET_PHASE':
       return { ...state, phase: action.phase }
-
-    case 'SET_INTENSITET':
-      return { ...state, intensitet: action.intensitet }
-
-    case 'SET_DROYHET':
-      return { ...state, droyhet: action.droyhet }
 
     case 'SET_KORTTYPER':
       return { ...state, korttyper: action.korttyper }

@@ -40,7 +40,7 @@ const faqLd = {
       name: 'Finnes det drøye Jeg har aldri-spørsmål?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Ja. Klink har en egen drøy-modus med frekkere Jeg har aldri-spørsmål for voksne vorspiel.',
+        text: 'Ja. Klink har egne drøye pakker med frekkere spørsmål for voksne vorspiel.',
       },
     },
   ],
@@ -95,7 +95,7 @@ export default function JegHarAldriPage() {
 
         <h2 className="font-display text-3xl font-black mb-4">Jeg har aldri drøy</h2>
         <p className="mb-10">
-          Leter du etter drøye Jeg har aldri-spørsmål? Velg drøy modus i spillet for
+          Leter du etter drøye Jeg har aldri-spørsmål? Velg en av de drøye pakkene i spillet for
           frekkere utsagn. Passer best for voksne vorspiel der alle er komfortable med
           hardere innhold.
         </p>
@@ -123,7 +123,7 @@ export default function JegHarAldriPage() {
           </div>
           <div>
             <dt className="font-bold">Finnes det drøye Jeg har aldri-spørsmål?</dt>
-            <dd className="opacity-80 mt-1">Ja, velg drøy modus i spillet.</dd>
+            <dd className="opacity-80 mt-1">Ja, velg en av de drøye pakkene i spillet.</dd>
           </div>
         </dl>
 

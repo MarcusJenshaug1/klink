@@ -15,7 +15,7 @@ const STEPS = [
   {
     icon: Package,
     title: 'Velg pakker',
-    body: 'Plukk én eller flere pakker. Juster intensitet (1 til 6 slurker) og drøyhet (snill eller vågal).',
+    body: 'Plukk én eller flere pakker.',
   },
   {
     icon: Play,

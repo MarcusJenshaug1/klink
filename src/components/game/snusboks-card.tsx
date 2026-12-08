@@ -4,16 +4,15 @@ import { useMemo } from 'react'
 import { Droplets } from 'lucide-react'
 import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
 import { interpolateToSegments } from '@/lib/game/interpolate'
-import { getSips, formatSips, replaceSips } from '@/lib/game/sips'
+import { getCardSips, formatSips, replaceSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
 import { cn } from '@/lib/utils'
-import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
+import type { Card, Pack, Korttype } from '@/types/game'
 
 interface SnusboksCardProps {
   card: Card
   pack: Pack
   players: string[]
-  intensitet: Intensitet
   korttyper: Korttype[]
   onNext: () => void
 }
@@ -23,18 +22,11 @@ function seedIndex(id: string, len: number): number {
   return Math.abs(hash) % len
 }
 
-export function SnusboksCard({ card, pack, players, intensitet, korttyper, onNext }: SnusboksCardProps) {
+export function SnusboksCard({ card, pack, players, korttyper, onNext }: SnusboksCardProps) {
   const { isActive: athina } = useAthina()
   const meta = getCardTypeMeta(card.type, korttyper)
 
-  const sips = useMemo(() => {
-    const override =
-      intensitet === 'lett' ? card.slurker_lett
-      : intensitet === 'medium' ? card.slurker_medium
-      : card.slurker_borst
-    if (override != null) return override
-    return getSips(intensitet)
-  }, [card.slurker_borst, card.slurker_lett, card.slurker_medium, intensitet])
+  const sips = getCardSips(card)
 
   const segments = useMemo(() => {
     const raw = interpolateToSegments(card.innhold, players)

@@ -4,11 +4,10 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { CARD_TYPE_META, ICON_MAP } from '@/lib/game/card-types'
-import { DROYHET_META } from '@/lib/game/droyhet'
 import { VEKT_META } from '@/lib/game/vekt'
 import { CardPreview } from './card-preview'
 import { TokenInput, type TokenInputHandle } from './token-input'
-import type { KortType, Korttype, Droyhet, Kjonn, Vekt } from '@/types/game'
+import type { KortType, Korttype, Kjonn, Vekt } from '@/types/game'
 
 const BUILT_IN_TYPES: KortType[] = [
   'snusboks', 'pekelek', 'alle_drikker', 'kaos', 'femfingre', 'utfordring', 'regel', 'kategori',
@@ -64,11 +63,8 @@ interface CardFormProps {
     timer_auto_start?: boolean
     timer_forsinkelse?: number | null
     aktiv?: boolean
-    droyhet?: Droyhet
     min_spillere?: number
-    slurker_lett?: number | null
-    slurker_medium?: number | null
-    slurker_borst?: number | null
+    slurker?: number | null
     notater?: string | null
     kjonn?: Kjonn
     vekt?: Vekt
@@ -92,7 +88,7 @@ function TokenInsertBar({ onInsert }: { onInsert: (token: string) => void }) {
         <button type="button" onClick={() => onInsert('{spiller2}')}  className={btnCls} title="Spiller-slot #2">#2</button>
         <button type="button" onClick={() => onInsert('{spiller3}')}  className={btnCls} title="Spiller-slot #3">#3</button>
       </span>
-      <button type="button" onClick={() => onInsert('{sips}')} className={btnCls} title="Antall slurker basert på intensitet">{'{sips}'}</button>
+      <button type="button" onClick={() => onInsert('{sips}')} className={btnCls} title="Antall slurker for kortet">{'{sips}'}</button>
     </div>
   )
 }
@@ -136,18 +132,11 @@ export function CardForm({ packId, packColor, initialKorttyper, editCard, onSave
     editCard?.timer_forsinkelse != null ? String(editCard.timer_forsinkelse) : ''
   )
   const [aktiv, setAktiv] = useState<boolean>(editCard?.aktiv ?? true)
-  const [droyhet, setDroyhet] = useState<Droyhet>(editCard?.droyhet ?? 'normal')
   const [minSpillere, setMinSpillere] = useState<string>(
     editCard?.min_spillere != null ? String(editCard.min_spillere) : '2'
   )
-  const [slurkerLett, setSlurkerLett] = useState<string>(
-    editCard?.slurker_lett != null ? String(editCard.slurker_lett) : ''
-  )
-  const [slurkerMedium, setSlurkerMedium] = useState<string>(
-    editCard?.slurker_medium != null ? String(editCard.slurker_medium) : ''
-  )
-  const [slurkerBorst, setSlurkerBorst] = useState<string>(
-    editCard?.slurker_borst != null ? String(editCard.slurker_borst) : ''
+  const [slurker, setSlurker] = useState<string>(
+    editCard?.slurker != null ? String(editCard.slurker) : '2'
   )
   const [kjonn, setKjonn] = useState<Kjonn>(editCard?.kjonn ?? 'alle')
   const [vekt, setVekt] = useState<Vekt>(editCard?.vekt ?? 'vanlig')
@@ -188,11 +177,8 @@ export function CardForm({ packId, packColor, initialKorttyper, editCard, onSave
     setTimerAutoStart(false)
     setTimerForsinkelse('')
     setAktiv(true)
-    setDroyhet('normal')
     setMinSpillere('2')
-    setSlurkerLett('')
-    setSlurkerMedium('')
-    setSlurkerBorst('')
+    setSlurker('2')
     setKjonn('alle')
     setVekt('vanlig')
     setNotater('')
@@ -223,9 +209,7 @@ export function CardForm({ packId, packColor, initialKorttyper, editCard, onSave
 
     const numericChecks: { value: string; label: string; min: number; max: number; required?: boolean }[] = [
       { value: minSpillere, label: 'Min. spillere', min: 1, max: 20, required: true },
-      { value: slurkerLett, label: 'Lett slurker', min: 0, max: 50 },
-      { value: slurkerMedium, label: 'Medium slurker', min: 0, max: 50 },
-      { value: slurkerBorst, label: 'Børst slurker', min: 0, max: 50 },
+      { value: slurker, label: 'Slurker', min: 0, max: 50 },
       { value: timerSekunder, label: 'Timer', min: 5, max: 600 },
       { value: timerForsinkelse, label: 'Timer-forsinkelse', min: 1, max: 60 },
     ]
@@ -256,11 +240,8 @@ export function CardForm({ packId, packColor, initialKorttyper, editCard, onSave
       timer_auto_start: isFemFingre ? false : (timerSekunder && timerSynlig ? timerAutoStart : false),
       timer_forsinkelse: isFemFingre ? null : (timerAutoStart && timerSynlig && timerForsinkelse ? parseInt(timerForsinkelse, 10) : null),
       aktiv,
-      droyhet,
       min_spillere: minSpillere ? Math.max(1, parseInt(minSpillere, 10)) : 2,
-      slurker_lett: slurkerLett ? parseInt(slurkerLett, 10) : null,
-      slurker_medium: slurkerMedium ? parseInt(slurkerMedium, 10) : null,
-      slurker_borst: slurkerBorst ? parseInt(slurkerBorst, 10) : null,
+      slurker: slurker ? parseInt(slurker, 10) : 2,
       notater: notater.trim() || null,
       kjonn,
       vekt,
@@ -286,9 +267,7 @@ export function CardForm({ packId, packColor, initialKorttyper, editCard, onSave
       setTimerSynlig(false)
       setTimerAutoStart(false)
       setTimerForsinkelse('')
-      setSlurkerLett('')
-      setSlurkerMedium('')
-      setSlurkerBorst('')
+      setSlurker('2')
       setNotater('')
       setOppdragMissions([''])
     }
@@ -464,32 +443,6 @@ export function CardForm({ packId, packColor, initialKorttyper, editCard, onSave
         </div>
       ) : null}
 
-      {/* Drøyhet — front-and-center as most impactful field */}
-      <div>
-        <p className={label}>Drøyhet</p>
-        <div className="grid grid-cols-3 gap-2">
-          {(Object.keys(DROYHET_META) as Droyhet[]).map((k) => {
-            const m = DROYHET_META[k]
-            const selected = droyhet === k
-            return (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setDroyhet(k)}
-                className={`p-2.5 rounded-xl border-2 transition-all ${
-                  selected ? 'border-forest bg-forest text-white' : 'border-cream-dark/40 bg-cream text-forest/60 hover:border-forest/30'
-                }`}
-              >
-                <div className="text-xs font-black">{m.label}</div>
-                <div className={`text-[10px] leading-tight mt-0.5 ${selected ? 'text-white/70' : 'text-forest/40'}`}>
-                  {m.beskrivelse}
-                </div>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
       {/* Advanced toggle */}
       <button
         type="button"
@@ -531,31 +484,19 @@ export function CardForm({ packId, packColor, initialKorttyper, editCard, onSave
             </div>
           )}
 
-          {/* Per-intensitet slurker */}
           <div>
             <label className={label}>
-              Fast slurker-antall per intensitet <span className="font-normal normal-case text-forest/30">(valgfritt — tom = bruk tilfeldig)</span>
+              Slurker <span className="font-normal normal-case text-forest/30">(brukes for {'{sips}'} og slurkemerket)</span>
             </label>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { k: 'lett', label: 'Lett', val: slurkerLett, set: setSlurkerLett, ph: '1' },
-                { k: 'medium', label: 'Medium', val: slurkerMedium, set: setSlurkerMedium, ph: '1–4' },
-                { k: 'borst', label: 'Børst', val: slurkerBorst, set: setSlurkerBorst, ph: '1–6' },
-              ].map(({ k, label: lab, val, set, ph }) => (
-                <div key={k}>
-                  <p className="text-[10px] font-bold text-forest/40 uppercase mb-1">{lab}</p>
-                  <input
-                    type="number"
-                    value={val}
-                    onChange={(e) => set(e.target.value)}
-                    min={0}
-                    max={50}
-                    className={inputCls}
-                    placeholder={ph}
-                  />
-                </div>
-              ))}
-            </div>
+            <input
+              type="number"
+              value={slurker}
+              onChange={(e) => setSlurker(e.target.value)}
+              min={0}
+              max={50}
+              className={inputCls}
+              placeholder="2"
+            />
           </div>
 
           {/* Timer */}

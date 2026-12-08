@@ -74,7 +74,7 @@ const buckets = [
     id: '5-6-personer',
     best: ['Pekeleken', 'Snusboksen', 'Jeg har aldri', 'Klink drøy'],
     note: 'Klassisk vorspiel-størrelse. Her skinner Pekeleken – jo flere meninger, jo mer uforutsigbare peke-runder.',
-    tip: 'Prøv drøy modus når alle kjenner hverandre godt.',
+    tip: 'Prøv de drøye pakkene når alle kjenner hverandre godt.',
   },
   {
     count: '7+ personer',
@@ -144,7 +144,7 @@ export default function AntallSpillerePage() {
           og dere får ærlige svar.
         </p>
         <p className="mb-10">
-          Tips: Velg drøy modus hvis dere er komfortable, eller mild modus om det er
+          Tips: Velg de drøye pakkene hvis dere er komfortable, eller de rolige pakkene om det er
           første gang dere spiller sammen.
         </p>
 

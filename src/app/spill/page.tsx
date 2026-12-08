@@ -19,7 +19,7 @@ import { useTvBroadcast } from '@/hooks/use-tv-cast'
 import { useThemeColor } from '@/hooks/use-theme-color'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { interpolateToSegments } from '@/lib/game/interpolate'
-import { getSips, replaceSips } from '@/lib/game/sips'
+import { getCardSips, replaceSips } from '@/lib/game/sips'
 import { track } from '@/lib/analytics/events'
 import { cn } from '@/lib/utils'
 
@@ -69,11 +69,7 @@ export default function GamePage() {
   useEffect(() => {
     if (!currentCard || !currentPack || !state.castCode) return
 
-    const override =
-      state.intensitet === 'lett' ? currentCard.slurker_lett
-      : state.intensitet === 'medium' ? currentCard.slurker_medium
-      : currentCard.slurker_borst
-    const sips = override != null ? override : getSips(state.intensitet)
+    const sips = getCardSips(currentCard)
 
     const seed = state.deckPlayerSeeds?.[state.currentCardIndex]
     const raw = interpolateToSegments(currentCard.innhold, state.players, seed)
@@ -223,21 +219,12 @@ export default function GamePage() {
 
   if (!currentCard || !currentPack) return null
 
-  const scareActive = state.intensitet === 'borst' && state.droyhet === 'droy'
-
   return (
     <div
       className="fixed inset-0 no-overscroll select-none"
       style={{ backgroundColor: athina ? 'transparent' : currentPack.farge }}
       {...swipeHandlers}
     >
-      {scareActive && (
-        <div
-          className="pointer-events-none fixed inset-0 z-[50] animate-blood-pulse"
-          aria-hidden
-        />
-      )}
-
       {/* Card */}
       <div
         className={slideClass}
@@ -247,7 +234,6 @@ export default function GamePage() {
           card={currentCard}
           pack={currentPack}
           players={state.players}
-          intensitet={state.intensitet}
           korttyper={state.korttyper}
           onNext={nextCard}
         />

@@ -83,7 +83,7 @@ export default function PekelekenPage() {
 
         <h2 className="font-display text-3xl font-black mb-4">Drøy Pekeleken</h2>
         <p className="mb-10">
-          Velg drøy modus for frekkere &quot;Hvem ...?&quot;-spørsmål. Passer for voksne
+          Velg en drøy pakke for frekkere &quot;Hvem ...?&quot;-spørsmål. Passer for voksne
           vorspiel der alle er komfortable med hardere innhold.
         </p>
 

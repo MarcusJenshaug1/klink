@@ -40,7 +40,7 @@ export function usePacks() {
     }
     const { data, error: err } = await supabase
       .from('spillpakker')
-      .select('id, navn, beskrivelse, regler, farge, ikon, aktiv, droyhet')
+      .select('id, navn, beskrivelse, regler, farge, ikon, aktiv')
       .eq('aktiv', true)
       .order('opprettet_at', { ascending: true })
 

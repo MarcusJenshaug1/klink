@@ -77,7 +77,7 @@ export default function DrikkespillPage() {
         <p className="mb-10">
           Klink er et gratis, digitalt drikkespill for vorspiel, forspill og fest.
           Innholdet er skrevet på norsk av norske skribenter, og vi oppdaterer
-          spørsmålsbiblioteket jevnlig. Velg mellom snille og drøye varianter – du
+          spørsmålsbiblioteket jevnlig. Velg mellom snille og drøye pakker – du
           styrer nivået selv.
         </p>
 

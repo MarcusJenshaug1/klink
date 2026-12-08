@@ -3,16 +3,15 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
 import { interpolateToSegments } from '@/lib/game/interpolate'
-import { getSips, replaceSips } from '@/lib/game/sips'
+import { getCardSips, replaceSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
 import { cn } from '@/lib/utils'
-import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
+import type { Card, Pack, Korttype } from '@/types/game'
 
 interface OppdragCardProps {
   card: Card
   pack: Pack
   players: string[]
-  intensitet: Intensitet
   korttyper: Korttype[]
   onNext: () => void
 }
@@ -36,18 +35,11 @@ function pickMission(innhold: string): string {
   return innhold
 }
 
-export function OppdragCard({ card, pack, players, intensitet, korttyper, onNext }: OppdragCardProps) {
+export function OppdragCard({ card, pack, players, korttyper, onNext }: OppdragCardProps) {
   const { isActive: athina } = useAthina()
   const meta = getCardTypeMeta(card.type, korttyper)
 
-  const sips = useMemo(() => {
-    const override =
-      intensitet === 'lett' ? card.slurker_lett
-      : intensitet === 'medium' ? card.slurker_medium
-      : card.slurker_borst
-    if (override != null) return override
-    return getSips(intensitet)
-  }, [card.slurker_borst, card.slurker_lett, card.slurker_medium, intensitet])
+  const sips = getCardSips(card)
 
   const [selectedMission, setSelectedMission] = useState(() => pickMission(card.innhold))
 

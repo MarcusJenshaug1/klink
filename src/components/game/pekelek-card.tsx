@@ -4,38 +4,30 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Droplets, Pointer } from 'lucide-react'
 import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
 import { interpolateToSegments } from '@/lib/game/interpolate'
-import { getSips, formatSips, replaceSips } from '@/lib/game/sips'
+import { getCardSips, formatSips, replaceSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { cn } from '@/lib/utils'
-import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
+import type { Card, Pack, Korttype } from '@/types/game'
 
 interface PekelekCardProps {
   card: Card
   pack: Pack
   players: string[]
-  intensitet: Intensitet
   korttyper: Korttype[]
   onNext: () => void
 }
 
 type Phase = 'ready' | 'countdown-3' | 'countdown-2' | 'countdown-1' | 'pek' | 'result'
 
-export function PekelekCard({ card, pack, players, intensitet, korttyper, onNext }: PekelekCardProps) {
+export function PekelekCard({ card, pack, players, korttyper, onNext }: PekelekCardProps) {
   const { isActive: athina } = useAthina()
   const reducedMotion = useReducedMotion()
   const meta = getCardTypeMeta(card.type, korttyper)
   const [phase, setPhase] = useState<Phase>('ready')
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([])
 
-  const sips = useMemo(() => {
-    const override =
-      intensitet === 'lett' ? card.slurker_lett
-      : intensitet === 'medium' ? card.slurker_medium
-      : card.slurker_borst
-    if (override != null) return override
-    return getSips(intensitet)
-  }, [card.slurker_borst, card.slurker_lett, card.slurker_medium, intensitet])
+  const sips = getCardSips(card)
 
   const segments = useMemo(() => {
     const raw = interpolateToSegments(card.innhold, players)

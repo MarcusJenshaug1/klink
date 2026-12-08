@@ -79,7 +79,7 @@ export default function VorspielPage() {
           <li>Start med Jeg har aldri for å bryte isen</li>
           <li>Bytt spill hver 20–30 min for variasjon</li>
           <li>Ha vann og snacks tilgjengelig</li>
-          <li>Spill drøy modus først når alle er varme i trøya</li>
+          <li>Ta de drøye pakkene først når alle er varme i trøya</li>
           <li>Ikke glem å klinke – det er jo selve poenget</li>
         </ul>
 

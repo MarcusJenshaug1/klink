@@ -113,13 +113,13 @@ export default function DrikkelekerPage() {
 
         <h2 className="font-display text-3xl font-black mb-4">Drøye drikkeleker</h2>
         <p className="mb-4">
-          Leter du etter drøye drikkeleker? Klink har en egen drøy-modus med frekke
+          Leter du etter drøye drikkeleker? Klink har egne drøye pakker med frekke
           festspørsmål og utfordringer. Passer best til voksne vorspiel der alle er
           komfortable med hardere innhold.
         </p>
         <p className="mb-12">
-          Alle drikkelekene kan spilles både som milde og drøye varianter – du velger
-          selv nivået før spillet starter.
+          Du velger selv hvilke pakker dere spiller, fra rolige til drøye, før spillet
+          starter.
         </p>
 
         <h2 className="font-display text-3xl font-black mb-4">Hvorfor Klink?</h2>

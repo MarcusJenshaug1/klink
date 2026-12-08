@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/drikkeleker/droye' },
   openGraph: {
     title: 'Drøye drikkeleker – Gratis online',
-    description: 'Frekke drikkeleker for voksne vorspiel. Drøy modus i alle spill.',
+    description: 'Frekke drikkeleker for voksne vorspiel. Egne drøye pakker i Klink.',
     url: 'https://www.klinkn.no/drikkeleker/droye',
     type: 'website',
   },
@@ -53,15 +53,15 @@ export default function DroyePage() {
           Drøye drikkeleker
         </h1>
         <p className="text-lg mb-8 opacity-80">
-          Frekke drikkeleker for voksne vorspiel. Alle spill i Klink har en drøy modus
-          med hardere innhold – velg selv nivå før spillet starter.
+          Frekke drikkeleker for voksne vorspiel. Klink har egne drøye pakker med
+          hardere innhold – velg dem før spillet starter.
         </p>
 
         <Link
           href="/"
           className="inline-block bg-forest text-lime font-black px-6 py-3 rounded-2xl mb-12 hover:opacity-90 transition"
         >
-          Start drøy modus →
+          Spill drøye pakker →
         </Link>
 
         <h2 className="font-display text-3xl font-black mb-4">Drøye spillpakker</h2>

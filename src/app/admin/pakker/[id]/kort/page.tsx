@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import { CardForm } from '@/components/admin/card-form'
 import { CardList } from '@/components/admin/card-list'
 import { useDialogA11y } from '@/hooks/use-dialog-a11y'
-import type { KortType, Korttype, Droyhet, Kjonn, Vekt } from '@/types/game'
+import type { KortType, Korttype, Kjonn, Vekt } from '@/types/game'
 
 interface CardRow {
   id: string
@@ -19,11 +19,8 @@ interface CardRow {
   timer_sekunder?: number | null
   timer_synlig?: boolean
   aktiv?: boolean
-  droyhet?: Droyhet
   min_spillere?: number
-  slurker_lett?: number | null
-  slurker_medium?: number | null
-  slurker_borst?: number | null
+  slurker?: number | null
   notater?: string | null
   kjonn?: Kjonn
   vekt?: Vekt
@@ -60,7 +57,7 @@ export default function CardManagementPage() {
     const [{ data }, { data: ktData }] = await Promise.all([
       supabase
         .from('kort')
-        .select('id, type, tittel, innhold, utfordring, timer_sekunder, timer_synlig, aktiv, droyhet, min_spillere, slurker_lett, slurker_medium, slurker_borst, notater, kjonn, vekt, paastander')
+        .select('id, type, tittel, innhold, utfordring, timer_sekunder, timer_synlig, timer_auto_start, timer_forsinkelse, aktiv, min_spillere, slurker, notater, kjonn, vekt, paastander')
         .eq('spillpakke_id', packId)
         .order('opprettet_at', { ascending: false }),
       supabase

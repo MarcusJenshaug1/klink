@@ -17,10 +17,8 @@ export interface Pack {
   farge: string
   ikon: string
   aktiv: boolean
-  droyhet?: Droyhet
 }
 
-export type Droyhet = 'mild' | 'normal' | 'droy'
 export type Kjonn = 'alle' | 'mann' | 'kvinne'
 export type Vekt = 'sjelden' | 'vanlig' | 'ofte'
 
@@ -36,19 +34,14 @@ export interface Card {
   timer_auto_start?: boolean
   timer_forsinkelse?: number | null
   aktiv?: boolean
-  droyhet?: Droyhet
   min_spillere?: number
-  slurker_lett?: number | null
-  slurker_medium?: number | null
-  slurker_borst?: number | null
+  slurker?: number | null
   notater?: string | null
   kjonn?: Kjonn
   vekt?: Vekt
   custom_author?: string
   paastander?: string[] | null
 }
-
-export type Intensitet = 'lett' | 'medium' | 'borst'
 
 export type GamePhase = 'landing' | 'pack-selection' | 'playing' | 'deck-empty'
 
@@ -59,8 +52,6 @@ export interface GameState {
   deck: Card[]
   currentCardIndex: number
   phase: GamePhase
-  intensitet: Intensitet
-  droyhet: Droyhet
   korttyper: Korttype[]
   customCards: Card[]
   castCode?: string

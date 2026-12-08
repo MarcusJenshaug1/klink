@@ -37,7 +37,6 @@ export function useHostRoom() {
           tittel: tittel?.trim() || `${author ?? 'Anonym'}s kort`,
           innhold: innhold.trim(),
           custom_author: author?.trim() || 'Anonym',
-          droyhet: 'normal',
           min_spillere: 1,
           aktiv: true,
         }

@@ -1,7 +1,7 @@
 'use client'
 
 import { PackageOpen } from 'lucide-react'
-import type { Droyhet, Pack } from '@/types/game'
+import type { Pack } from '@/types/game'
 import { useAthina } from '@/context/athina-context'
 import { cn } from '@/lib/utils'
 import { PackCard } from './pack-card'
@@ -11,8 +11,6 @@ interface PackGridProps {
   selectedIds: Set<string>
   onToggle: (packId: string) => void
   cardCounts?: Record<string, number>
-  blockedIds?: Set<string>
-  selectedDroyhet?: Droyhet
   playerCount?: number
 }
 
@@ -21,8 +19,6 @@ export function PackGrid({
   selectedIds,
   onToggle,
   cardCounts,
-  blockedIds,
-  selectedDroyhet,
   playerCount,
 }: PackGridProps) {
   const { isActive: athina } = useAthina()
@@ -48,8 +44,6 @@ export function PackGrid({
           selected={selectedIds.has(pack.id)}
           onToggle={() => onToggle(pack.id)}
           cardCount={cardCounts?.[pack.id]}
-          blocked={blockedIds?.has(pack.id)}
-          selectedDroyhet={selectedDroyhet}
           playerCount={playerCount}
         />
       ))}

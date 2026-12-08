@@ -1,18 +1,17 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import { Droplets } from 'lucide-react'
 import { colorWithAlpha, getCardTypeMeta } from '@/lib/game/card-types'
-import { getSips, formatSips } from '@/lib/game/sips'
+import { getCardSips, formatSips } from '@/lib/game/sips'
 import { useAthina } from '@/context/athina-context'
 import { cn } from '@/lib/utils'
-import type { Card, Pack, Intensitet, Korttype } from '@/types/game'
+import type { Card, Pack, Korttype } from '@/types/game'
 
 interface BussenCardProps {
   card: Card
   pack: Pack
   players: string[]
-  intensitet: Intensitet
   korttyper: Korttype[]
   onNext: () => void
 }
@@ -75,18 +74,11 @@ function seedPlayerIdx(id: string, len: number): number {
   return Math.abs(h) % len
 }
 
-export function BussenCard({ card, pack, players, intensitet, korttyper, onNext }: BussenCardProps) {
+export function BussenCard({ card, pack, players, korttyper, onNext }: BussenCardProps) {
   const { isActive: athina } = useAthina()
   const meta = getCardTypeMeta(card.type, korttyper)
 
-  const sips = useMemo(() => {
-    const override =
-      intensitet === 'lett' ? card.slurker_lett
-      : intensitet === 'medium' ? card.slurker_medium
-      : card.slurker_borst
-    if (override != null) return override
-    return getSips(intensitet)
-  }, [card.slurker_borst, card.slurker_lett, card.slurker_medium, intensitet])
+  const sips = getCardSips(card)
 
   const [draws, setDraws] = useState<CardVal[]>(() => dealCards(4))
 
