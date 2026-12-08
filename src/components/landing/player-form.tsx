@@ -81,13 +81,13 @@ export function PlayerForm({ players, onUpdate, autoFocus = false, minPlayers = 
           autoCapitalize="words"
           enterKeyHint="done"
           maxLength={MAX_LEN}
-          className="h-[52px] min-w-0 flex-1 rounded-2xl bg-field px-4 text-base font-semibold text-fg shadow-[inset_0_0_0_2px_var(--k-field-line)] outline-none placeholder:text-fg-soft focus-visible:shadow-[inset_0_0_0_3px_var(--k-field-line)] landscape:h-12"
+          className="h-[52px] min-w-0 flex-1 rounded-2xl bg-field px-4 text-base font-semibold text-fg shadow-[inset_0_0_0_2px_var(--k-field-line)] outline-none placeholder:text-fg-soft focus-visible:shadow-[inset_0_0_0_3px_var(--k-field-line)] max-lg:landscape:h-12"
         />
         <button
           type="submit"
           aria-label="Legg til spiller"
           disabled={!draft.trim()}
-          className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-btn text-btn-fg transition-transform active:scale-95 disabled:opacity-50 landscape:size-12"
+          className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-btn text-btn-fg transition-transform active:scale-95 disabled:opacity-50 max-lg:landscape:size-12"
         >
           <Plus className="size-[22px]" strokeWidth={2.6} />
         </button>

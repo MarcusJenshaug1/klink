@@ -61,7 +61,8 @@ function CardLayer({
         className={cn(
           'relative flex h-full flex-col',
           'px-[22px] pt-[calc(max(0.75rem,env(safe-area-inset-top))+4.75rem)] pb-[calc(max(1.5rem,env(safe-area-inset-bottom))+5.25rem)]',
-          'landscape:pt-[max(1rem,env(safe-area-inset-top))] landscape:pr-[calc(max(1rem,env(safe-area-inset-right))+8rem)] landscape:pb-[max(1rem,env(safe-area-inset-bottom))] landscape:pl-[calc(max(0.75rem,env(safe-area-inset-left))+4.75rem)]'
+          'landscape:pt-[max(1rem,env(safe-area-inset-top))] landscape:pr-[calc(max(1rem,env(safe-area-inset-right))+8rem)] landscape:pb-[max(1rem,env(safe-area-inset-bottom))] landscape:pl-[calc(max(0.75rem,env(safe-area-inset-left))+4.75rem)]',
+          'lg:landscape:pt-8 lg:landscape:pr-[max(10rem,calc((100vw-70rem)/2))] lg:landscape:pb-8 lg:landscape:pl-[max(8rem,calc((100vw-70rem)/2))]'
         )}
       >
         <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-4 flex h-11 items-center gap-2.5 landscape:static landscape:mb-2 landscape:h-auto">

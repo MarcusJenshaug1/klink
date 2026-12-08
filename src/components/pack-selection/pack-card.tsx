@@ -38,7 +38,7 @@ export function PackCard({ pack, selected, onToggle, cardCount, playerCount }: P
 
   return (
     <>
-      <div className="deck relative h-[118px] landscape:h-24" style={packStyle(pack.farge)}>
+      <div className="deck relative h-[118px] max-lg:landscape:h-24 lg:h-[150px]" style={packStyle(pack.farge)}>
         <span aria-hidden className="absolute inset-x-2 -bottom-[5px] h-[30px] rounded-2xl bg-pc brightness-[0.72] athina-deck-layer" />
         <span aria-hidden className="absolute inset-x-4 -bottom-2.5 h-[30px] rounded-2xl bg-pc brightness-50 athina-deck-layer" />
         <button
@@ -65,7 +65,7 @@ export function PackCard({ pack, selected, onToggle, cardCount, playerCount }: P
           )}
         >
           <PackIcon pack={pack} aria-hidden className="pointer-events-none absolute -right-4 -bottom-5 size-[84px] -rotate-12 opacity-[0.13]" />
-          <span className="deck-icon flex size-[34px] items-center justify-center rounded-[11px] bg-on/15 landscape:hidden">
+          <span className="deck-icon flex size-[34px] items-center justify-center rounded-[11px] bg-on/15 max-lg:landscape:hidden">
             <PackIcon pack={pack} className="size-[18px]" />
           </span>
           <span
@@ -78,7 +78,7 @@ export function PackCard({ pack, selected, onToggle, cardCount, playerCount }: P
             {selected && <Check className="size-[15px]" strokeWidth={3} />}
           </span>
           <span className="relative">
-            <span className="block pr-7 text-[16.5px] leading-[1.05] font-extrabold tracking-[-0.02em]">{pack.navn}</span>
+            <span className="block pr-7 text-[16.5px] leading-[1.05] font-extrabold tracking-[-0.02em] lg:text-xl">{pack.navn}</span>
             {cardCount !== undefined && <span className="text-xs font-bold">{cardCount} kort</span>}
           </span>
         </button>

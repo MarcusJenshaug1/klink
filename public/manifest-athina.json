@@ -4,7 +4,7 @@
   "description": "Det festligste drikkespillet! Velg spillpakke, legg til spillere og klink!",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#FF1493",
   "theme_color": "#FF1493",
   "categories": ["games", "entertainment"],

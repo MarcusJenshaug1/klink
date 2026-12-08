@@ -159,10 +159,12 @@ html[data-athina='true'] .k-glass { -webkit-backdrop-filter: blur(18px); backdro
 html[data-athina='true'] .k-pack { --pc: #A3104F !important; --on: #FFFFFF !important; background-color: transparent; }
 
 /* Base styles */
+/* Sidefargen vises i Safari bak verktøylinjene og ved overscroll. Spillskjermen setter --page-bg til pakkefargen. */
 html {
   -webkit-tap-highlight-color: transparent;
-  background-color: #A8E63D; /* lime — vises under iOS status bar i PWA-modus */
+  background-color: var(--page-bg, #A8E63D);
 }
+html[data-athina='true'] { background-color: #C2185B; }
 
 body {
   @apply text-charcoal font-sans antialiased;

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 /** Navn i teksten: invertert (tekstfargen som bakgrunn, pakkefargen som tekst). */
 export function PlayerName({ name, className }: { name: string; className?: string }) {
   return (
-    <span className={cn('rounded-[0.22em] bg-on px-[0.2em] text-pc [box-decoration-break:clone] [-webkit-box-decoration-break:clone]', className)}>
+    <span className={cn('inline-block max-w-full rounded-[0.22em] bg-on px-[0.2em] align-baseline leading-[1.08] text-pc [overflow-wrap:anywhere]', className)}>
       {name}
     </span>
   )

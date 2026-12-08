@@ -13,7 +13,7 @@ interface PackGridProps {
 
 export function PackGrid({ packs, selectedIds, onToggle, cardCounts, playerCount }: PackGridProps) {
   return (
-    <ul className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 sm:grid-cols-3 landscape:grid-cols-3 lg:grid-cols-4" aria-label="Pakker">
+    <ul className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 sm:grid-cols-3 max-lg:landscape:grid-cols-3 lg:grid-cols-3 lg:gap-x-4 lg:gap-y-6" aria-label="Pakker">
       {packs.map((pack) => (
         <li key={pack.id}>
           <PackCard

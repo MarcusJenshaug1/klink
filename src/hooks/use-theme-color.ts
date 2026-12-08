@@ -3,29 +3,26 @@
 import { useEffect } from 'react'
 import { useAthina } from '@/context/athina-context'
 
-const LIME = '#A8E63D'
-const ATHINA = '#FF69B4'
+export const LIME = '#A8E63D'
+export const ATHINA_BG = '#C2185B'
 
 /**
- * Synkroniserer iOS safe-area/status-bar (meta[name=theme-color] +
- * html-bakgrunn) med en gitt farge for siden. Når komponenten unmountes
- * eller fargen endres, resettes til Athina-rosa eller lime avhengig av
- * Athina-modus, slik at fargen ikke "henger igjen" fra forrige side/kort.
+ * Lar en side styre fargen Safari og iOS viser rundt innholdet (bak verktøylinjene,
+ * ved overscroll og i statuslinjen). Setter --page-bg på <html> og theme-color.
+ * AthinaProvider overskriver ikke dette så lenge en side har satt en farge.
  */
 export function useThemeColor(color: string | null | undefined) {
   const { isActive: athina } = useAthina()
 
   useEffect(() => {
-    const fallback = athina ? ATHINA : LIME
-    const target = color ?? fallback
     const html = document.documentElement
-    html.style.backgroundColor = target
     const meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
-    if (meta) meta.setAttribute('content', target)
-
+    if (!color) return
+    html.style.setProperty('--page-bg', color)
+    meta?.setAttribute('content', athina ? ATHINA_BG : color)
     return () => {
-      html.style.backgroundColor = fallback
-      if (meta) meta.setAttribute('content', fallback)
+      html.style.removeProperty('--page-bg')
+      meta?.setAttribute('content', athina ? ATHINA_BG : LIME)
     }
   }, [color, athina])
 }

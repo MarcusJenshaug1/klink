@@ -62,8 +62,8 @@ export function DeckEmpty({ onReshuffle, onNewPacks, onReset }: DeckEmptyProps) 
   const starIndex = star ? state.players.indexOf(star.name) : 0
 
   return (
-    <main className="bg-page flex min-h-dvh flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-fg landscape:flex-row landscape:items-center landscape:gap-8 landscape:px-[max(2rem,env(safe-area-inset-left))]">
-      <div className="mx-auto w-full max-w-md animate-scale-in pt-10 landscape:mx-0 landscape:flex-1 landscape:pt-0">
+    <main className="bg-page flex min-h-dvh flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-fg max-lg:landscape:flex-row max-lg:landscape:items-center max-lg:landscape:gap-8 max-lg:landscape:px-[max(2rem,env(safe-area-inset-left))] lg:flex-row lg:items-center lg:justify-center lg:gap-20 lg:px-10">
+      <div className="mx-auto w-full max-w-md animate-scale-in pt-10 max-lg:landscape:mx-0 max-lg:landscape:flex-1 max-lg:landscape:pt-0 lg:mx-0 lg:max-w-lg lg:pt-0">
         <p className="text-[11px] font-extrabold tracking-[0.12em] uppercase">Kortstokken er tom</p>
         <h1 className="mt-2 text-[clamp(3rem,13vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.045em]">
           Det var<br />siste kort!
@@ -90,7 +90,7 @@ export function DeckEmpty({ onReshuffle, onNewPacks, onReset }: DeckEmptyProps) 
         </div>
       </div>
 
-      <div className="mx-auto mt-auto flex w-full max-w-md flex-col gap-2 pt-8 landscape:mx-0 landscape:mt-0 landscape:w-[min(22rem,42%)] landscape:pt-0">
+      <div className="mx-auto mt-auto flex w-full max-w-md flex-col gap-2 pt-8 max-lg:landscape:mx-0 max-lg:landscape:mt-0 max-lg:landscape:w-[min(22rem,42%)] max-lg:landscape:pt-0 lg:mx-0 lg:mt-0 lg:w-[22rem] lg:pt-0">
         <Button block onClick={onReshuffle}>
           <RotateCcw />
           Stokk om og spill videre

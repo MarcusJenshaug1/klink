@@ -24,12 +24,12 @@ export function AthinaProvider({ children }: { children: ReactNode }) {
 
   // Keep html background + theme-color in sync with Athina mode
   useEffect(() => {
-    const LIME = '#A8E63D'
-    const ATHINA = '#C2185B'
-    document.documentElement.style.backgroundColor = isActive ? ATHINA : LIME
-    document.documentElement.dataset.athina = isActive ? 'true' : 'false'
+    const html = document.documentElement
+    html.dataset.athina = isActive ? 'true' : 'false'
+    // Bakgrunnen styres av CSS (data-athina og --page-bg). Theme-color røres ikke når en side har satt sin egen farge.
+    const pageBg = html.style.getPropertyValue('--page-bg')
     const meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
-    if (meta) meta.setAttribute('content', isActive ? ATHINA : LIME)
+    if (meta) meta.setAttribute('content', isActive ? '#C2185B' : pageBg || '#A8E63D')
   }, [isActive])
 
   // Swap favicon, apple-touch-icon and manifest — update ALL relevant links

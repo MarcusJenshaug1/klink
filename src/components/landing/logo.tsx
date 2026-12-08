@@ -61,7 +61,7 @@ export function Logo({ className, size = 'lg' }: { className?: string; size?: 's
         <h1
           className={cn(
             'font-display font-black leading-[0.88] tracking-[-0.04em] text-fg',
-            size === 'lg' ? 'text-[clamp(5rem,26vw,7.5rem)] landscape:text-[clamp(4rem,10vw,6.5rem)]' : 'text-[40px]'
+            size === 'lg' ? 'text-[clamp(5rem,26vw,7.5rem)] max-lg:landscape:text-[clamp(4rem,10vw,6.5rem)] lg:text-[clamp(7rem,11vw,10rem)]' : 'text-[40px]'
           )}
         >
           Kl
