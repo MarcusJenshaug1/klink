@@ -67,22 +67,23 @@ export default function LandingPage() {
       : 'Legg til minst to spillere'
 
   return (
-    <main className="bg-page flex min-h-dvh flex-col text-fg landscape:h-dvh landscape:flex-row landscape:overflow-hidden">
+    <main className="bg-page flex min-h-dvh flex-col text-fg max-lg:landscape:h-dvh max-lg:landscape:flex-row max-lg:landscape:overflow-hidden lg:flex-row lg:items-center lg:justify-center lg:gap-[clamp(3rem,8vw,8rem)] lg:px-10 lg:py-10">
       <header
         className={cn(
           'relative px-4 pt-[max(0.75rem,env(safe-area-inset-top))]',
-          'landscape:flex landscape:w-[42%] landscape:flex-col landscape:items-center landscape:justify-center landscape:pl-[max(1rem,env(safe-area-inset-left))]'
+          'max-lg:landscape:flex max-lg:landscape:w-[42%] max-lg:landscape:flex-col max-lg:landscape:items-center max-lg:landscape:justify-center max-lg:landscape:pl-[max(1rem,env(safe-area-inset-left))]',
+          'lg:flex lg:flex-col lg:items-center lg:p-0'
         )}
       >
         {mode === 'qr' ? (
-          <div className="flex items-center gap-2.5 landscape:hidden">
+          <div className="flex items-center gap-2.5 max-lg:landscape:hidden lg:hidden">
             <IconButton label="Tilbake" onClick={backToManual}>
               <ArrowLeft />
             </IconButton>
             <p className="text-[26px] font-extrabold tracking-[-0.03em]">Skann deg inn</p>
           </div>
         ) : (
-          <div className={cn('flex items-center justify-between gap-2 landscape:hidden', compact && 'hidden')}>
+          <div className={cn('flex items-center justify-between gap-2 max-lg:landscape:hidden lg:hidden', compact && 'hidden')}>
             <div className="flex gap-2">
               <HowItWorks />
               <InstallCta />
@@ -95,7 +96,7 @@ export default function LandingPage() {
         )}
 
         {compact && mode === 'manual' && (
-          <div className="flex items-center justify-between gap-2 landscape:hidden">
+          <div className="flex items-center justify-between gap-2 max-lg:landscape:hidden lg:hidden">
             <Logo size="sm" />
             <button type="button" onClick={() => setMode('qr')} className={pillCls}>
               <QrCode />
@@ -104,12 +105,12 @@ export default function LandingPage() {
           </div>
         )}
 
-        <div className={cn('mt-8 mb-9 text-center', compact && 'hidden', 'landscape:my-0 landscape:block')}>
+        <div className={cn('mt-8 mb-9 text-center', compact && 'hidden', 'max-lg:landscape:my-0 max-lg:landscape:block lg:my-0 lg:block')}>
           <Logo />
           <p className="mt-3 text-base font-bold">Drikkespillet for hele gjengen</p>
         </div>
 
-        <div className="mt-5 hidden gap-2 landscape:flex">
+        <div className="mt-5 hidden justify-center gap-2 max-lg:landscape:flex lg:mt-8 lg:flex">
           {mode === 'qr' ? (
             <button type="button" onClick={backToManual} className={pillCls}>
               <ArrowLeft />
@@ -131,8 +132,9 @@ export default function LandingPage() {
       <section
         className={cn(
           'k-glass mt-4 flex flex-1 flex-col gap-3.5 rounded-t-[32px] bg-surface px-4 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
-          'landscape:mt-0 landscape:ml-auto landscape:w-[min(440px,58%)] landscape:overflow-y-auto landscape:rounded-l-[32px] landscape:rounded-tr-none landscape:pt-[max(1.25rem,env(safe-area-inset-top))] landscape:pr-[max(1.25rem,env(safe-area-inset-right))]',
-          'mx-auto w-full max-w-xl'
+          'max-lg:landscape:mt-0 max-lg:landscape:ml-auto max-lg:landscape:w-[min(440px,58%)] max-lg:landscape:overflow-y-auto max-lg:landscape:rounded-l-[32px] max-lg:landscape:rounded-tr-none max-lg:landscape:pt-[max(1.25rem,env(safe-area-inset-top))] max-lg:landscape:pr-[max(1.25rem,env(safe-area-inset-right))]',
+          'mx-auto w-full max-w-xl',
+          'lg:mx-0 lg:mt-0 lg:w-[440px] lg:max-w-none lg:flex-none lg:rounded-[32px] lg:p-7 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto lg:shadow-[0_40px_80px_-40px_rgba(26,58,26,0.55)]'
         )}
       >
         {mode === 'qr' ? (
@@ -168,7 +170,7 @@ export default function LandingPage() {
             )}
 
             <div className="flex items-baseline justify-between">
-              <h2 className={cn('text-[30px] leading-none font-extrabold tracking-[-0.03em] landscape:text-2xl', showLastGang && 'text-xl')}>
+              <h2 className={cn('text-[30px] leading-none font-extrabold tracking-[-0.03em] max-lg:landscape:text-2xl', showLastGang && 'text-xl')}>
                 {showLastGang ? 'Eller start på nytt' : 'Hvem er med?'}
               </h2>
               {players.length > 0 && <span className="text-[15px] font-extrabold">{players.length}</span>}
@@ -177,7 +179,7 @@ export default function LandingPage() {
             <PlayerForm players={players} onUpdate={setPlayers} />
 
             {players.length === 0 && (
-              <button type="button" onClick={() => setMode('qr')} className={cn(pillCls, 'h-12 justify-center rounded-2xl landscape:hidden')}>
+              <button type="button" onClick={() => setMode('qr')} className={cn(pillCls, 'h-12 justify-center rounded-2xl max-lg:landscape:hidden')}>
                 <QrCode />
                 La spillerne skanne seg inn
               </button>
@@ -185,7 +187,7 @@ export default function LandingPage() {
           </>
         )}
 
-        <div className="mt-auto flex flex-col gap-2 pt-2">
+        <div className="mt-auto flex flex-col gap-2 pt-2 lg:pt-6">
           <Button block onClick={handleStart} disabled={!canStart}>
             {startLabel}
             {canStart && <ArrowRight />}

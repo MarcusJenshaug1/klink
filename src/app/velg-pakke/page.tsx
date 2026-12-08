@@ -153,60 +153,61 @@ export default function PackSelectionPage() {
       {busy === 'packs' ? spinner : (
         <>
           <Play />
-          <span className="landscape:hidden">{startLabel}</span>
-          <span className="hidden landscape:inline">{selected.length === 0 ? 'Velg en pakke' : countsLoaded ? `Spill · ${selectedCardCount} kort` : 'Spill'}</span>
+          <span className="max-lg:landscape:hidden">{startLabel}</span>
+          <span className="hidden max-lg:landscape:inline">{selected.length === 0 ? 'Velg en pakke' : countsLoaded ? `Spill · ${selectedCardCount} kort` : 'Spill'}</span>
         </>
       )}
     </Button>
   )
 
   return (
-    <main className="bg-page min-h-dvh text-fg landscape:flex landscape:h-dvh landscape:overflow-hidden">
+    <main className="bg-page min-h-dvh text-fg max-lg:landscape:flex max-lg:landscape:h-dvh max-lg:landscape:overflow-hidden lg:mx-auto lg:flex lg:max-w-[1240px] lg:items-start lg:gap-12 lg:px-10 lg:py-12">
       <aside
         className={cn(
           'px-4 pt-[max(0.75rem,env(safe-area-inset-top))]',
-          'landscape:flex landscape:w-[260px] landscape:shrink-0 landscape:flex-col landscape:gap-3 landscape:pb-5 landscape:pl-[max(1rem,env(safe-area-inset-left))]'
+          'max-lg:landscape:flex max-lg:landscape:w-[260px] max-lg:landscape:shrink-0 max-lg:landscape:flex-col max-lg:landscape:gap-3 max-lg:landscape:pb-5 max-lg:landscape:pl-[max(1rem,env(safe-area-inset-left))]',
+          'lg:sticky lg:top-12 lg:flex lg:w-[340px] lg:shrink-0 lg:flex-col lg:gap-5 lg:p-0'
         )}
       >
         <div className="flex items-center gap-2.5">
           <IconButton label="Tilbake" onClick={goBack}>
             <ArrowLeft />
           </IconButton>
-          <h1 className="text-[28px] font-extrabold tracking-[-0.03em] landscape:text-[22px]">Hva spiller vi?</h1>
+          <h1 className="text-[28px] font-extrabold tracking-[-0.03em] max-lg:landscape:text-[22px] lg:text-[40px] lg:leading-none">Hva spiller vi?</h1>
         </div>
 
         <button
           type="button"
           onClick={startClassicMix}
           disabled={busy !== null || packsLoading || allPacks.length === 0}
-          className="quick mt-4 flex w-full items-center gap-3 rounded-[22px] p-3.5 text-left transition-transform active:scale-[0.98] disabled:opacity-60 landscape:mt-1 landscape:rounded-[18px] landscape:p-2.5"
+          className="quick mt-4 flex w-full items-center gap-3 rounded-[22px] p-3.5 text-left transition-transform active:scale-[0.98] disabled:opacity-60 max-lg:landscape:mt-1 max-lg:landscape:rounded-[18px] max-lg:landscape:p-2.5 lg:mt-0 lg:p-4"
         >
-          <span className="quick-icon flex size-[46px] shrink-0 items-center justify-center rounded-[14px] landscape:size-[38px]">
+          <span className="quick-icon flex size-[46px] shrink-0 items-center justify-center rounded-[14px] max-lg:landscape:size-[38px]">
             {busy === 'mix' ? spinner : <Zap className="size-[22px]" />}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[16.5px] font-extrabold tracking-[-0.02em]">Klassisk miks</span>
             <span className="block text-[13px] font-semibold">Det beste fra alt · {CLASSIC_MIX_SIZE} kort</span>
           </span>
-          <span aria-hidden className="quick-go flex size-10 shrink-0 items-center justify-center rounded-full landscape:hidden">
+          <span aria-hidden className="quick-go flex size-10 shrink-0 items-center justify-center rounded-full max-lg:landscape:hidden">
             <Play className="size-[18px]" />
           </span>
         </button>
 
-        <div className="mt-auto hidden flex-col gap-2 landscape:flex">
+        <div className="k-glass mt-auto hidden flex-col gap-2 max-lg:landscape:flex lg:mt-0 lg:flex lg:gap-3 lg:rounded-[22px] lg:bg-surface lg:p-4">
           {startError && <p className="text-sm font-bold text-danger" role="alert">{startError}</p>}
           <p className="text-[13.5px] font-bold">{state.players.length} spillere · {selected.length} {selected.length === 1 ? 'pakke' : 'pakker'} valgt</p>
           {startButton}
         </div>
       </aside>
 
-      <section className="px-4 pb-40 landscape:flex-1 landscape:overflow-y-auto landscape:pt-[max(1.25rem,env(safe-area-inset-top))] landscape:pr-[max(1.5rem,env(safe-area-inset-right))] landscape:pb-6 landscape:pl-2">
-        <h2 className="pt-5 pb-2.5 text-[11px] font-extrabold tracking-[0.12em] uppercase landscape:hidden">Eller velg pakker selv</h2>
+      <section className="px-4 pb-40 lg:flex-1 lg:p-0 max-lg:landscape:flex-1 max-lg:landscape:overflow-y-auto max-lg:landscape:pt-[max(1.25rem,env(safe-area-inset-top))] max-lg:landscape:pr-[max(1.5rem,env(safe-area-inset-right))] max-lg:landscape:pb-6 max-lg:landscape:pl-2">
+        <h2 className="pt-5 pb-2.5 text-[11px] font-extrabold tracking-[0.12em] uppercase max-lg:landscape:hidden lg:pt-1 lg:pb-4">Eller velg pakker selv</h2>
 
         {packsLoading ? (
-          <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 sm:grid-cols-3 landscape:grid-cols-3" aria-label="Laster pakker">
+          <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 sm:grid-cols-3 max-lg:landscape:grid-cols-3" aria-label="Laster pakker">
             {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="h-[118px] animate-pulse rounded-[18px] bg-tint landscape:h-24" />
+              <div key={i} className="h-[118px] animate-pulse rounded-[18px] bg-tint max-lg:landscape:h-24" />
             ))}
           </div>
         ) : packsError || allPacks.length === 0 ? (
@@ -226,7 +227,7 @@ export default function PackSelectionPage() {
         )}
       </section>
 
-      <div className="page-fade fixed inset-x-0 bottom-0 z-10 px-4 pt-9 pb-[max(1.5rem,env(safe-area-inset-bottom))] landscape:hidden">
+      <div className="page-fade fixed inset-x-0 bottom-0 z-10 px-4 pt-9 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-lg:landscape:hidden lg:hidden">
         <div className="mx-auto flex max-w-xl flex-col gap-2">
           {startError && <p className="k-glass rounded-xl bg-surface px-4 py-2 text-center text-sm font-bold" role="alert">{startError}</p>}
           {startButton}
